@@ -1,5 +1,5 @@
 set -x LANG en_US.UTF-8
-set -gx EDITOR zed
+set -gx EDITOR vi
 
 fish_add_path /opt/homebrew/bin
 
