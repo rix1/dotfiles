@@ -63,14 +63,21 @@ on-window-detected = [
     { if = "test %{app-bundle-id} = com.officecommun.search && test %{window-title} ~= '^$'", run = 'layout floating' },
 
     # Automatic workspace assignment
+    # Apps on workspaces 4, 9 and M stack as an accordion: 'layout' after the move
+    # sets the layout of the container the window landed in.
     { if = 'test %{app-bundle-id} = com.officecommun.search', run = 'move-node-to-workspace 1' },
-    { if = 'test %{app-bundle-id} = dev.zed.Zed', run = 'move-node-to-workspace C' },
+    { if = 'test %{app-bundle-id} = com.google.Chrome', run = 'move-node-to-workspace 2' },
+    { if = 'test %{app-bundle-id} = com.superlogical.rex', run = 'move-node-to-workspace 3' },
     { if = 'test %{app-bundle-id} = com.mitchellh.ghostty', run = ['layout floating', 'move-node-to-workspace 3'] },
-    { if = 'test %{app-bundle-id} = com.spotify.client', run = 'move-node-to-workspace 4' },
+    { if = 'test %{app-bundle-id} = com.spotify.client', run = ['move-node-to-workspace 4', 'layout h_accordion'] },
     { if = 'test %{app-bundle-id} = com.linear', run = 'move-node-to-workspace 8' },
-    { if = 'test %{app-bundle-id} = com.superhuman.electron', run = 'move-node-to-workspace 9' },
+    { if = 'test %{app-bundle-id} = com.superhuman.electron', run = ['move-node-to-workspace 9', 'layout h_accordion'] },
+    { if = 'test %{app-bundle-id} = com.microsoft.Outlook', run = ['move-node-to-workspace 9', 'layout h_accordion'] },
     # Reflect Dev (personal build)
     { if = 'test %{app-bundle-id} = app.reflect.desktop.dev', run = 'move-node-to-workspace 0' },
+    { if = 'test %{app-bundle-id} = dev.zed.Zed', run = 'move-node-to-workspace C' },
+    { if = 'test %{app-bundle-id} = com.apple.MobileSMS', run = ['move-node-to-workspace M', 'layout h_accordion'] },
+    { if = 'test %{app-bundle-id} = com.automattic.beeper.desktop', run = ['move-node-to-workspace M', 'layout h_accordion'] },
     { if = 'test %{app-bundle-id} = com.tinyspeck.slackmacgap', run = 'move-node-to-workspace N' },
 ]
 
