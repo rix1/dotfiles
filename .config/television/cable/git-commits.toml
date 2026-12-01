@@ -16,9 +16,16 @@ frecency = false
 [preview]
 command = "git show -p --stat --pretty=fuller --color=always '{strip_ansi|split: :0}' | head -n 1000"
 
+# ctrl-y copies everywhere else in tv (the whole line there; the hash here).
 [keybindings]
-ctrl-y = "actions:cherry-pick"
+ctrl-y = "actions:copy"
+alt-y = "actions:cherry-pick"
 ctrl-o = "actions:checkout"
+
+[actions.copy]
+description = "Copy the short hash to the clipboard"
+command = "printf %s '{strip_ansi|split: :0}' | pbcopy"
+mode = "execute"
 
 [actions.cherry-pick]
 description = "Cherry-pick the selected commit"

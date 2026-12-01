@@ -5,7 +5,7 @@
 #               (git checkout -> branches, cat -> files, cd -> directories)
 #   ctrl-r      history
 #   ctrl-f      files
-#   ctrl-alt-l  commits (inserts the short hash)
+#   ctrl-alt-l  commits (inserts the short hash; ctrl-y copies it instead)
 #   ctrl-alt-s  git status (inserts the paths)
 #   ctrl-alt-p  processes (inserts the pid)
 #   ctrl-v      environment variables (inserts the name)
