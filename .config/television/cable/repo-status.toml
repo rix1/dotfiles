@@ -23,6 +23,7 @@ output = "{strip_ansi|split:   :0}"
 command = 'repo-status --detail "{strip_ansi|split:   :0}"'
 
 [keybindings]
+ctrl-y = "actions:copy"
 enter = "actions:cd"
 ctrl-e = "actions:edit"
 
@@ -34,5 +35,11 @@ mode = "execute"
 [actions.edit]
 description = "Open the repository in your editor"
 command = '${EDITOR:-vim} "$HOME/Development/{strip_ansi|split:   :0}"'
+shell = "bash"
+mode = "execute"
+
+[actions.copy]
+description = "Copy the repository's absolute path"
+command = "printf %s \"$HOME/Development/{strip_ansi|split:   :0}\" | pbcopy"
 shell = "bash"
 mode = "execute"

@@ -22,9 +22,18 @@ layout = "portrait"
 size = 60
 
 [keybindings]
+ctrl-y = "actions:copy"
 ctrl-x = ["actions:kill", "reload_source"]
 
 [actions.kill]
 description = "Kill the selected session"
 command = "tmux kill-session -t '{strip_ansi|regex_extract:[^ ●]+}'"
 mode = "fork"
+
+[actions.copy]
+description = "Copy the session name"
+command = '''
+printf %s '{strip_ansi|regex_extract:[^ ●]+}' | pbcopy
+'''
+shell = "bash"
+mode = "execute"

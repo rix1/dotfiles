@@ -21,3 +21,14 @@ echo
 git log --oneline -15 --color=always
 '''
 shell = "bash"
+
+[keybindings]
+ctrl-y = "actions:copy"
+
+[actions.copy]
+description = "Copy the worktree's path"
+command = '''
+printf %s '{split:\t:3}' | pbcopy
+'''
+shell = "bash"
+mode = "execute"

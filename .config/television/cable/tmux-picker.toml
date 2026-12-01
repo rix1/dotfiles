@@ -22,9 +22,18 @@ layout = "portrait"
 size = 60
 
 [keybindings]
+ctrl-y = "actions:copy"
 ctrl-x = ["actions:kill", "reload_source"]
 
 [actions.kill]
 description = "Kill the selected window (and its session, if it was the last one)"
 command = "tmux kill-window -t '{strip_ansi|regex_extract:[^ ●]+}'"
 mode = "fork"
+
+[actions.copy]
+description = "Copy the window target (session:window)"
+command = '''
+printf %s '{strip_ansi|regex_extract:[^ ●]+}' | pbcopy
+'''
+shell = "bash"
+mode = "execute"

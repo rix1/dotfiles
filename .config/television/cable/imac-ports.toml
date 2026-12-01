@@ -11,9 +11,18 @@ output = "{split: :0}"
 frecency = false
 
 [keybindings]
+ctrl-y = "actions:copy"
 enter = "actions:open"
 
 [actions.open]
 description = "Open the selected dev server in Chrome"
 command = "open -a 'Google Chrome' '{split: :0}'"
+mode = "execute"
+
+[actions.copy]
+description = "Copy the dev server's URL"
+command = '''
+printf %s '{split: :0}' | pbcopy
+'''
+shell = "bash"
 mode = "execute"

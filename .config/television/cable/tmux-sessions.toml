@@ -25,3 +25,14 @@ mode = "fork"
 description = "Create a new tmux session"
 command = "tmux new-session"
 mode = "execute"
+
+[keybindings]
+ctrl-y = "actions:copy"
+
+[actions.copy]
+description = "Copy the session name"
+command = '''
+printf %s '{split:\t:0}' | pbcopy
+'''
+shell = "bash"
+mode = "execute"

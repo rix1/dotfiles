@@ -30,6 +30,7 @@ shell = "bash"
 layout = "portrait"
 
 [keybindings]
+ctrl-y = "actions:copy"
 ctrl-s = "actions:stage"
 ctrl-u = "actions:unstage"
 ctrl-e = "actions:edit"
@@ -47,5 +48,13 @@ mode = "fork"
 [actions.edit]
 description = "Open the selected file in the editor"
 command = "${EDITOR:-vim} '{strip_ansi|substring:3..|split: -> :-1}'"
+shell = "bash"
+mode = "execute"
+
+[actions.copy]
+description = "Copy the file's path"
+command = '''
+printf %s '{strip_ansi|substring:3..|split: -> :-1}' | pbcopy
+'''
 shell = "bash"
 mode = "execute"

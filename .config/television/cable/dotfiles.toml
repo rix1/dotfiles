@@ -10,10 +10,19 @@ command = "fd -t f . $HOME/.config"
 command = "bat -n --color=always '{}'"
 
 [keybindings]
+ctrl-y = "actions:copy"
 enter = "actions:edit"
 
 [actions.edit]
 description = "Edit the selected dotfile"
 command = "${EDITOR:-vim} '{}'"
+shell = "bash"
+mode = "execute"
+
+[actions.copy]
+description = "Copy the file's path"
+command = '''
+printf %s '{}' | pbcopy
+'''
 shell = "bash"
 mode = "execute"

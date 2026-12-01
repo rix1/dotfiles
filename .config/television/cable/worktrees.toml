@@ -49,10 +49,19 @@ git log --oneline -15 --color=always
 shell = "bash"
 
 [keybindings]
+ctrl-y = "actions:copy"
 enter = "actions:cd"
 
 [actions.cd]
 description = "Open a new shell in the selected worktree"
 command = '''p='{split: :-1}'; cd "${p/#\~/$HOME}" && $SHELL'''
+shell = "bash"
+mode = "execute"
+
+[actions.copy]
+description = "Copy the worktree's absolute path"
+command = '''
+p='{split: :-1}'; printf %s "${p/#\~/$HOME}" | pbcopy
+'''
 shell = "bash"
 mode = "execute"
