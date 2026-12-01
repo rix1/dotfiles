@@ -1,0 +1,60 @@
+#!/bin/bash
+# Send AeroSpace workspaces to their home monitor without pinning them there,
+# so move-workspace-to-monitor (alt-shift-tab) still works afterwards.
+#
+#   home-workspaces           every workspace that exists goes home
+#                             (AeroSpace startup, service mode m after docking)
+#   home-workspaces --window  only the workspace of the window in
+#                             $AEROSPACE_WINDOW_ID, and only when that window is
+#                             the first one there and you are not looking at it:
+#                             an app just opened onto a fresh workspace
+#
+# 'main' is the monitor with the menu bar (the external one when docked),
+# 'built-in' the laptop screen. On the laptop alone both are the same screen.
+PATH=/opt/homebrew/bin:/usr/local/bin:$PATH
+
+home_of() {
+    case $1 in
+        1 | 2 | 3 | 5 | 6 | 7 | 8 | B | V) echo main ;;
+        4 | 9 | 0 | C | M | N) echo built-in ;;
+    esac
+}
+
+# move-workspace-to-monitor shows and focuses the workspace it moves, which
+# can also change what the other monitor shows. Put back what each monitor
+# showed and which workspace had focus.
+keep_view() {
+    focused=$(aerospace list-workspaces --focused --format '%{workspace}')
+    visible=$(aerospace list-workspaces --monitor all --visible --format '%{workspace}')
+}
+restore_view() {
+    local ws
+    for ws in $visible; do
+        [ "$ws" = "$focused" ] || aerospace workspace "$ws" 2>/dev/null
+    done
+    aerospace workspace "$focused" 2>/dev/null
+}
+
+send_home() {
+    local monitor
+    monitor=$(home_of "$1")
+    [ -n "$monitor" ] && aerospace move-workspace-to-monitor --workspace "$1" "$monitor" 2>/dev/null
+}
+
+if [ "$1" = --window ]; then
+    [ -n "$AEROSPACE_WINDOW_ID" ] || exit 0
+    ws=$(aerospace list-windows --all --format '%{window-id} %{workspace}' | awk -v id="$AEROSPACE_WINDOW_ID" '$1 == id { print $2 }')
+    [ -n "$ws" ] || exit 0
+    [ "$(aerospace list-windows --workspace "$ws" --count)" = 1 ] || exit 0
+    aerospace list-workspaces --monitor all --visible --format '%{workspace}' | grep -qx -- "$ws" && exit 0
+    keep_view
+    send_home "$ws"
+    restore_view
+    exit 0
+fi
+
+keep_view
+for ws in $(aerospace list-workspaces --all --format '%{workspace}'); do
+    send_home "$ws"
+done
+restore_view

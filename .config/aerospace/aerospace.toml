@@ -13,10 +13,15 @@ start-at-login = true
 # Reload the config automatically when this file is saved
 auto-reload-config = true
 
-# Commands that run after AeroSpace startup: window borders (JankyBorders).
+# Commands that run after AeroSpace startup:
+# - window borders (JankyBorders)
+# - each workspace to its home monitor (external or laptop screen). Not a force
+#   assignment, so alt-shift-tab can still move a workspace afterwards. The
+#   homes are in ~/.config/aerospace/home-workspaces.
 # See: https://nikitabobko.github.io/AeroSpace/commands
 after-startup-command = [
-    'exec-and-forget borders active_color=0xffe1e3e4 inactive_color=0xff494d64 width=5.0'
+    'exec-and-forget borders active_color=0xffe1e3e4 inactive_color=0xff494d64 width=5.0',
+    'exec-and-forget sleep 2; ~/.config/aerospace/home-workspaces',
 ]
 
 # Normalizations. See: https://nikitabobko.github.io/AeroSpace/guide#normalization
@@ -52,6 +57,11 @@ persistent-workspaces = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "C", 
 # the rest. Find an app's ID with `aerospace list-apps`.
 # See: https://nikitabobko.github.io/AeroSpace/guide#on-window-detected-callback
 on-window-detected = [
+    # Runs for every new window, then the rules below still apply. When the
+    # window is the first on a workspace you are not looking at, that workspace
+    # goes to its home monitor (sleep: let the rule below move the window first).
+    { check-further-callbacks = true, run = 'exec-and-forget sleep 0.5; ~/.config/aerospace/home-workspaces --window' },
+
     # Do not auto-tile these apps
     { if = 'test %{app-bundle-id} = com.apple.finder', run = 'layout floating' },
     { if = 'test %{app-bundle-id} = company.thebrowser.dia', run = 'layout floating' },
@@ -171,6 +181,7 @@ on-window-detected = [
     r = ['flatten-workspace-tree', 'mode main'] # reset layout
     f = ['layout floating tiling', 'mode main'] # Toggle between floating and tiling layout
     backspace = ['close-all-windows-but-current', 'mode main']
+    m = ['exec-and-forget ~/.config/aerospace/home-workspaces', 'mode main'] # every workspace to its home monitor (after docking)
 
     alt-shift-h = ['join-with left', 'mode main']
     alt-shift-j = ['join-with down', 'mode main']
