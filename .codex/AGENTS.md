@@ -80,3 +80,14 @@ brief can never fire. When you start or brief one:
   are the status log. A brief names the issue number instead of pasting the plan. Every session
   ends with a status comment and ticks what landed.
 - Work that needs my decisions or my logins goes first, while I'm here.
+
+### Notes in Reflect
+
+- When I ask you to write something into Reflect (my notes) without naming a note, append it to a
+  daily note. Create a separate note and link it from the daily note only when I ask for one.
+- Pick the day the main work happened, not just today. Look at the session's timestamps, the
+  commit dates and file times of what we worked on. If most of it happened yesterday, write to
+  yesterday's note (`reflect path YYYY-MM-DD`). If the day is unclear, use today and say which
+  note you used.
+- Add a short heading and bullets at the end of the note, in the style the note already uses, and
+  don't touch what is already there.
