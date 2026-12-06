@@ -32,6 +32,7 @@ brew "displayplacer" # lowres
 brew "imagemagick"   # heic2jpg
 
 cask "1password"   # SSH agent for every ssh connection (dotfiles-setup, ssh step)
+cask "tailscale-app" # how the Macs reach each other (ssh, the imac function); brings the tailscale CLI
 cask "ghostty"
 cask "aerospace"
 cask "zed"

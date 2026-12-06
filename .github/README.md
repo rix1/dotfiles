@@ -139,8 +139,11 @@ flip them by hand; `conf setup` reports which are still off:
 - 1Password: sign in, then Settings → Developer → **Use the SSH agent**.
   Quit and reopen 1Password once, so it picks up `agent.toml`.
 - System Settings → General → Sharing → **Remote Login**.
-- [Tailscale](https://tailscale.com/download): install and log in. Leave
-  Tailscale SSH off; plain sshd with the key is what the Macs use.
+- [Tailscale](https://tailscale.com/download): the Brewfile installs it
+  (`tailscale-app`); open it and log in. Leave Tailscale SSH off; plain sshd
+  with the key is what the Macs use. A reinstall registers the Mac as a new
+  machine (`<name>-1`), and the old name then points at a dead node: remove
+  the old machine in the admin console and rename the new one.
 
 Then check both directions from the other Mac and from this one. Both must
 work with 1Password unlocked, without a password prompt:

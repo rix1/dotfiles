@@ -278,7 +278,7 @@ fi
 # The App Store build of Tailscale has no CLI on PATH.
 TS=$(command -v tailscale || true)
 [[ -z $TS && -x /Applications/Tailscale.app/Contents/MacOS/Tailscale ]] && TS=/Applications/Tailscale.app/Contents/MacOS/Tailscale
-if [[ -z $TS ]]; then skip "Tailscale not installed (tailscale.com/download, or the App Store)"
+if [[ -z $TS ]]; then skip "Tailscale not installed: the Brewfile has it (cask tailscale-app), so check the brew bundle step above"
 elif "$TS" status >/dev/null 2>&1; then ok "Tailscale connected"
 else skip "Tailscale is installed but not connected: open it and log in"; fi
 
