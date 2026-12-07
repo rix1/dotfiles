@@ -26,7 +26,7 @@
 #               SubagentStart hook registered in ~/.claude/settings.json
 #               the claude-worktree hooks (WorktreeCreate, WorktreeRemove, SessionEnd) where treehouse is
 #               installed, so Claude Code's worktrees come from the treehouse pool
-#               and tui set to default, so transcripts stay in the terminal scrollback
+#               and tui set to fullscreen
 #   signing     commit.gpgsign=false in the Claude Code and Codex shell environments (agents can't sign)
 
 set -uo pipefail
@@ -363,15 +363,15 @@ else
         "$SETTINGS" > "$tmp" && mv "$tmp" "$SETTINGS"
     fi
   fi
-  # Full-screen mode keeps the transcript inside Claude Code, where a
-  # read-only viewer such as RexPeek can't scroll it. The default mode writes
-  # it to the terminal's scrollback.
-  if [[ -f $SETTINGS ]] && jq -e '.tui == "default"' "$SETTINGS" >/dev/null 2>&1; then
-    ok "tui is default (transcript in terminal scrollback)"
+  # Full-screen mode keeps the transcript inside Claude Code instead of the
+  # terminal's scrollback, so a read-only viewer such as RexPeek can't scroll
+  # it. Accepted: full screen is the mode I want to work in.
+  if [[ -f $SETTINGS ]] && jq -e '.tui == "fullscreen"' "$SETTINGS" >/dev/null 2>&1; then
+    ok "tui is fullscreen"
   else
-    act "set tui to default in ~/.claude/settings.json"
+    act "set tui to fullscreen in ~/.claude/settings.json"
     if ! (( DRY )); then
-      tmp=$(mktemp) && jq '.tui = "default"' "$SETTINGS" > "$tmp" && mv "$tmp" "$SETTINGS"
+      tmp=$(mktemp) && jq '.tui = "fullscreen"' "$SETTINGS" > "$tmp" && mv "$tmp" "$SETTINGS"
     fi
   fi
 fi
