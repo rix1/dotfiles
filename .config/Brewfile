@@ -37,3 +37,4 @@ cask "ghostty"
 cask "aerospace"
 cask "zed"
 cask "font-ia-writer-mono"   # terminal font; fonts/build-llm-logos.py measures it
+cask "slack"
