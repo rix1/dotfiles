@@ -98,7 +98,7 @@ these steps in order, and each one checks before it acts:
 | fonts        | copies `~/.config/fonts/*.otf` to `~/Library/Fonts`                          |
 | ghostty      | adds the `font-codepoint-map` line for the LLM logo glyphs                   |
 | starship     | builds the conversation counter with `rustc`, or links the Python fallback   |
-| link router  | where the Search browser is installed: clones Link Router to `~/Development`, builds it into `~/Applications`, says how to make it the default browser |
+| link router  | where the Search browser is installed: clones Link Router to `~/Development` or fast-forwards a clean checkout, builds it into `~/Applications`, says how to make it the default browser |
 | ssh          | points `~/.ssh/config` at the 1Password agent, trusts `~/.config/ssh/authorized_keys`; checks the switches in step 8 |
 | claude hooks | registers the dotfiles skill hooks in `~/.claude/settings.json`              |
 
