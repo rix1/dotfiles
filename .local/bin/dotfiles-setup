@@ -364,8 +364,7 @@ else
     fi
   fi
   # Full-screen mode keeps the transcript inside Claude Code instead of the
-  # terminal's scrollback, so a read-only viewer such as RexPeek can't scroll
-  # it. Accepted: full screen is the mode I want to work in.
+  # terminal's scrollback.
   if [[ -f $SETTINGS ]] && jq -e '.tui == "fullscreen"' "$SETTINGS" >/dev/null 2>&1; then
     ok "tui is fullscreen"
   else
