@@ -44,7 +44,7 @@ signing off for every agent commit, in any repo: it puts
   `main` plus a handful of commits with machine-specific values: AeroSpace
   gaps and resize steps, the Starship badge, the `imac` SSH helper.
 - A machine branch is named after the hardware and never reused; the Mac's
-  hostname is `rikards-<branch>` (`dotfiles-setup` sets it), and so is its
+  hostname is `rix1-<branch>` (`dotfiles-setup` sets it), and so is its
   Tailscale node. See "Naming a machine" in `~/.github/README.md`.
 - The machine branches are **never merged into `main`** and never into each
   other. They are always **rebased on top of `main`**, so that `main..mbp`
@@ -103,7 +103,7 @@ a file are resolved by keeping the deletion; any other conflict aborts and
 tells you. It is idempotent and pushes with `--force-with-lease`.
 
 `conf setup` runs `~/.local/bin/dotfiles-setup`, the per-machine
-provisioning: the Mac named `rikards-<branch>`, Homebrew present, everything in `~/.config/Brewfile` installed
+provisioning: the Mac named `rix1-<branch>`, Homebrew present, everything in `~/.config/Brewfile` installed
 (`brew bundle`, never upgrades or removes), fish >= 4 as the login shell,
 fisher plugins from `fish_plugins`, tpm and the tmux plugins, television's
 stock channels (`tv update-channels`), fonts from

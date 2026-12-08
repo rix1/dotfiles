@@ -9,7 +9,7 @@
 # fresh machine: fish sources starship, direnv, fnm etc. on every start, so the
 # Brewfile is installed before fish becomes the login shell. Steps:
 #
-#   hostname    ComputerName, LocalHostName and HostName are rikards-<machine branch> (sudo);
+#   hostname    ComputerName, LocalHostName and HostName are rix1-<machine branch> (sudo);
 #               runs first, because Tailscale and Rex take the name the first time they start
 #   homebrew    present (stops here if not: install it first, see ~/.github/README.md)
 #   brewfile    everything in ~/.config/Brewfile installed (never upgrades or removes)
@@ -23,8 +23,8 @@
 #               fast-forwarded when the checkout is clean and behind, and built into
 #               ~/Applications; checks (does not change) the default browser
 #   ssh         ~/.ssh/config uses the 1Password agent, ~/.config/ssh/authorized_keys trusted;
-#               checks (does not change) the agent toggle, Remote Login, and that Tailscale
-#               is connected under this machine's name
+#               checks (does not change) the agent toggle and Remote Login; Tailscale connected,
+#               and its node renamed to this machine's name
 #   claude      dotfiles skill hooks (UserPromptSubmit, Stop), the claude-statusline status line, the claude-agent-view
 #               SubagentStart hook registered in ~/.claude/settings.json
 #               the claude-worktree hooks (WorktreeCreate, WorktreeRemove, SessionEnd) where treehouse is
@@ -55,7 +55,8 @@ run()  { (( DRY )) || "$@"; }
 
 # ---------------------------------------------------------------- hostname
 # One name per machine, everywhere: the machine branch is `mbp-m6`, so the Mac
-# is rikards-mbp-m6 in Finder, Bonjour, the shell, Tailscale and Rex. macOS
+# is rix1-mbp-m6 (rix1 is the account name on every Mac) in Finder, Bonjour,
+# the shell and Tailscale. macOS
 # keeps three names; Tailscale and Rex copy theirs when they first start, so
 # this runs before anything is installed. A name is never reused for new
 # hardware, so it always says which Mac you are on.
@@ -66,7 +67,7 @@ WANT=""
 if [[ -z $MACHINE || $MACHINE == main ]]; then
   skip "no machine branch checked out, so no name to check (see ~/.github/README.md, step 3)"
 else
-  WANT=rikards-$MACHINE
+  WANT=rix1-$MACHINE
   for k in ComputerName LocalHostName HostName; do
     have=$(scutil --get "$k" 2>/dev/null || true)
     if [[ $(lower <<<"$have") == "$WANT" ]]; then ok "$k $have"
@@ -304,11 +305,20 @@ if [[ -z $TS ]]; then skip "Tailscale not installed: the Brewfile has it (cask t
 elif "$TS" status >/dev/null 2>&1; then
   ok "Tailscale connected"
   # Tailscale keeps the name the Mac had when it first logged in; renaming the
-  # Mac later does not rename the node.
+  # Mac later does not rename the node, so set it here. A name typed into the
+  # admin console wins over this, and then only the console can change it.
   if [[ -n $WANT ]] && command -v jq >/dev/null; then
-    ts_name=$("$TS" status --json 2>/dev/null | jq -r '.Self.DNSName // "" | split(".")[0]')
-    if [[ $ts_name == "$WANT" ]]; then ok "Tailscale name $ts_name"
-    elif [[ -n $ts_name ]]; then skip "Tailscale knows this Mac as $ts_name: rename it to $WANT (admin console → Machines → … → Edit machine name)"; fi
+    ts_name() { "$TS" status --json 2>/dev/null | jq -r '.Self.DNSName // "" | split(".")[0]'; }
+    have=$(ts_name)
+    if [[ $have == "$WANT" ]]; then ok "Tailscale name $have"
+    else
+      act "rename the Tailscale node $have → $WANT"
+      if ! (( DRY )); then
+        "$TS" set --hostname="$WANT" >/dev/null 2>&1; sleep 2
+        have=$(ts_name)
+        [[ $have == "$WANT" ]] || skip "still $have: rename it in the admin console (Machines → … → Edit machine name)"
+      fi
+    fi
   fi
 else skip "Tailscale is installed but not connected: open it and log in"; fi
 

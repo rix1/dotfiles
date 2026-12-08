@@ -60,12 +60,13 @@ come up along the way:
 ### Naming a machine
 
 One name per machine, used everywhere: the dotfiles branch is `mbp-m6`, so
-the Mac's ComputerName, LocalHostName and HostName are `rikards-mbp-m6`, and
-so are its Tailscale node and its Rex host. Name a Mac after its hardware
+the Mac's ComputerName, LocalHostName and HostName are `rix1-mbp-m6` (`rix1`
+is the account name on every Mac), and so is its Tailscale node. Rex names
+its own node `<LocalHostName>-rex` when it first starts. Name a Mac after its hardware
 (`mbp-m6`, `imac`), never "new" or "work", and never give a name to a second
 Mac, even after the first one is gone. Then the name always says which Mac
 you are on, also in the Starship badge over SSH. `dotfiles-setup` sets the
-three macOS names from the branch and reports a Tailscale name that differs.
+three macOS names from the branch and renames the Tailscale node to match.
 
 ### Steps
 
@@ -111,7 +112,7 @@ these steps in order, and each one checks before it acts:
 
 | Step         | What it does                                                                 |
 | ------------ | ---------------------------------------------------------------------------- |
-| hostname     | names the Mac `rikards-<branch>` (sudo), before anything is installed        |
+| hostname     | names the Mac `rix1-<branch>` (sudo), before anything is installed        |
 | homebrew     | stops here if `brew` is missing                                              |
 | brewfile     | `brew bundle install` for anything in `~/.config/Brewfile` that is missing   |
 | login shell  | adds fish to `/etc/shells` (sudo), then `chsh -s` (asks for your password)   |
@@ -177,7 +178,7 @@ flip them by hand; `conf setup` reports which are still off:
 - System Settings → General → Sharing → **Remote Login**.
 - [Tailscale](https://tailscale.com/download): the Brewfile installs it
   (`tailscale-app`); open it and log in. The node takes the Mac's name, which
-  step 4 already set; `conf setup` says if they differ. Leave Tailscale SSH off; plain sshd
+  step 4 already set; `conf setup` renames it if they differ. Leave Tailscale SSH off; plain sshd
   with the key is what the Macs use. A reinstall registers the Mac as a new
   machine (`<name>-1`), and the old name then points at a dead node: remove
   the old machine in the admin console and rename the new one.
