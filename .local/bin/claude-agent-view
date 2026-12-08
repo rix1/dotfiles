@@ -22,8 +22,14 @@ follow() {
 }
 
 hook() {
-	[ -n "${REX_SESSION:-}" ] || exit 0
+	# Rex sets REX_BLOCK in every pane (older versions also set REX_SESSION);
+	# the block says which session and window Claude runs in.
+	[ -n "${REX_BLOCK:-}" ] || exit 0
 	command -v rex >/dev/null 2>&1 || exit 0
+	where=$(rex block inspect "$REX_BLOCK" --json 2>/dev/null) || exit 0
+	session=$(printf '%s' "$where" | jq -r '.session_id // empty')
+	window=$(printf '%s' "$where" | jq -r '.block.window_id // empty')
+	[ -n "$session" ] || exit 0
 	input=$(cat)
 	agent_id=$(printf '%s' "$input" | jq -r '.agent_id // empty')
 	parent=$(printf '%s' "$input" | jq -r '.transcript_path // empty')
@@ -53,17 +59,16 @@ hook() {
 
 	# One minimized floating layer per subagent, in the window Claude runs in.
 	# Layers are cascaded so restoring several does not stack them exactly.
-	window=$(rex block inspect "${REX_BLOCK:-}" -s "$REX_SESSION" --json 2>/dev/null | jq -r '.block.window_id // empty') || window=""
 	n=$(ls "$dir"/agent-*.jsonl 2>/dev/null | wc -l | tr -d ' ')
 	off=$(awk -v n="$n" 'BEGIN { if (n < 1) n = 1; printf "%.2f", ((n - 1) % 6) * 0.04 }')
-	req=$(jq -nc --arg s "$REX_SESSION" --arg w "$window" --arg name "$name" --arg self "$0" \
+	req=$(jq -nc --arg s "$session" --arg w "$window" --arg name "$name" --arg self "$0" \
 		--arg t "$transcript" --argjson off "$off" '
 	  {session_id: $s, bounds: [0.45 - $off, 0.05 + $off, 0.5, 0.6], focus: false,
 	   layout: {block: {flavor: "com.superlogical.terminal.shell", label: $name,
 	     options: {command: [$self, $t], exit: {on_completion: false}}}}}
 	  + (if $w == "" then {} else {window_id: $w} end)')
 	layer=$(rex api call session.new_layer "$req" | jq -r .layer_id)
-	rex api call session.set_layer_state "$(jq -nc --arg s "$REX_SESSION" --arg l "$layer" \
+	rex api call session.set_layer_state "$(jq -nc --arg s "$session" --arg l "$layer" \
 		'{session_id: $s, layer_id: $l, state: "minimized"}')" >/dev/null
 }
 
