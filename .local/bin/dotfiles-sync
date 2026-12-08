@@ -39,7 +39,7 @@ say() { printf '%s\n' "$*"; }
 [[ -d $GIT_DIR_ ]] || die "no dotfiles repo at $GIT_DIR_"
 cd "$WORK_TREE" || die "cannot cd to $WORK_TREE"   # pathspecs below are relative to the work tree root
 BRANCH=$(g symbolic-ref --short HEAD 2>/dev/null) || die "HEAD is detached; check out your machine branch first"
-[[ $BRANCH != "$BASE" ]] || die "HEAD is on $BASE; this script rebases a machine branch (mbp, imac) onto it"
+[[ $BRANCH != "$BASE" ]] || die "HEAD is on $BASE; this script rebases a machine branch (mbp, imac, ...) onto it"
 
 # A repo made with `git clone --bare` has no remote-tracking refspec, so origin/*
 # would never exist. Give it the standard one.

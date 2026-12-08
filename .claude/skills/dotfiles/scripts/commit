@@ -56,7 +56,7 @@ cd "$WORK_TREE" || die "cannot cd to $WORK_TREE"
 
 g() { git --git-dir="$GIT_DIR_" --work-tree="$WORK_TREE" "$@"; }
 BRANCH=$(g symbolic-ref --short HEAD 2>/dev/null) || die "HEAD is detached; check out your machine branch first"
-[[ $BRANCH != "$BASE" ]] || die "$BASE is checked out in $WORK_TREE; this workflow expects a machine branch (mbp, imac)"
+[[ $BRANCH != "$BASE" ]] || die "$BASE is checked out in $WORK_TREE; this workflow expects a machine branch (mbp, imac, ...)"
 
 rel=()
 for p in "${PATHS[@]}"; do
