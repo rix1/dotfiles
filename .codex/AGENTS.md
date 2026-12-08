@@ -83,11 +83,21 @@ brief can never fire. When you start or brief one:
 
 ### Notes in Reflect
 
-- When I ask you to write something into Reflect (my notes) without naming a note, append it to a
-  daily note. Create a separate note and link it from the daily note only when I ask for one.
+- When I ask you to write something into Reflect (my notes) without naming a note, it goes in
+  through a daily note. What you put there depends on the content:
+  - Short things (a log of what we did, a few findings, a to-do) are appended to the daily note
+    itself: a short heading and bullets at the end, in the style the note already uses.
+  - Longer prose that stands on its own (a letter, a draft, an essay, a write-up, a document
+    imported from a file) gets its own note in `notes/`, one note per document, written as normal
+    paragraphs and headings, not forced into bullets. The daily note gets only a link to it,
+    nested under a link to the topic note it belongs to:
+
+        - [[Topic note]]
+          - [[Title of the new note]]
+
+    Set the new note's `created:` to when the content was written, and don't ask first.
 - Pick the day the main work happened, not just today. Look at the session's timestamps, the
   commit dates and file times of what we worked on. If most of it happened yesterday, write to
   yesterday's note (`reflect path YYYY-MM-DD`). If the day is unclear, use today and say which
   note you used.
-- Add a short heading and bullets at the end of the note, in the style the note already uses, and
-  don't touch what is already there.
+- Add to the end of the daily note and don't touch what is already there.
