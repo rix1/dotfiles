@@ -47,12 +47,21 @@ esac
 
 H=${HOME_OVERRIDE:-$HOME}
 CFG=$H/.config
-changed=0 newshell=0
+changed=0 newshell=0 todos=0 fails=0
 
-hdr()  { printf '\n%s\n' "$*"; }
-ok()   { printf '  ✓ %s\n' "$*"; }
-skip() { printf '  · %s\n' "$*"; }
-act()  { changed=1; if (( DRY )); then printf '  → would %s\n' "$*"; else printf '  → %s\n' "$*"; fi; }
+# Colour only on a terminal, and never with NO_COLOR set (no-color.org).
+if [[ -t 1 && -z ${NO_COLOR:-} ]]; then
+  B=$'\e[1m' GRN=$'\e[32m' YEL=$'\e[33m' RED=$'\e[31m' CYN=$'\e[36m' DIM=$'\e[2m' R=$'\e[0m'
+else
+  B='' GRN='' YEL='' RED='' CYN='' DIM='' R=''
+fi
+
+hdr()  { printf '\n%s\n' "$B$*$R"; }
+ok()   { printf '  %s✓%s %s\n' "$GRN" "$R" "$*"; }
+skip() { printf '  %s· %s%s\n' "$DIM" "$*" "$R"; }                          # nothing to do, for a reason
+todo() { todos=$((todos + 1)); printf '  %s! %s%s\n' "$YEL" "$*" "$R"; }    # needs you
+fail() { fails=$((fails + 1)); printf '  %s✗ %s%s\n' "$RED" "$*" "$R"; }    # tried and failed
+act()  { changed=1; if (( DRY )); then printf '  %s→%s would %s\n' "$CYN" "$R" "$*"; else printf '  %s→%s %s\n' "$CYN" "$R" "$*"; fi; }
 run()  { (( DRY )) || "$@"; }
 
 # ---------------------------------------------------------------- hostname
@@ -67,14 +76,14 @@ lower() { tr '[:upper:]' '[:lower:]'; }
 MACHINE=$(git --git-dir="$H/.dotfiles" symbolic-ref --short HEAD 2>/dev/null || true)
 WANT=""
 if [[ -z $MACHINE || $MACHINE == main ]]; then
-  skip "no machine branch checked out, so no name to check (see ~/.github/README.md, step 3)"
+  todo "no machine branch checked out, so no name to check (see ~/.github/README.md, step 3)"
 else
   WANT=rix1-$MACHINE
   for k in ComputerName LocalHostName HostName; do
     have=$(scutil --get "$k" 2>/dev/null || true)
     if [[ $(lower <<<"$have") == "$WANT" ]]; then ok "$k $have"
     elif [[ -t 0 ]]; then act "set $k to $WANT (was ${have:-unset}; sudo)"; run sudo scutil --set "$k" "$WANT"
-    else skip "$k is ${have:-unset}; run in a terminal: sudo scutil --set $k $WANT"; fi
+    else todo "$k is ${have:-unset}; run in a terminal: sudo scutil --set $k $WANT"; fi
   done
 fi
 
@@ -87,8 +96,8 @@ fi
 if command -v brew >/dev/null; then
   ok "$(brew --version | head -1)"
 else
-  skip "Homebrew is missing and every step below needs it."
-  skip "Install it first (~/.github/README.md, step 2), then rerun."
+  fail "Homebrew is missing and every step below needs it."
+  todo "Install it first (~/.github/README.md, step 2), then rerun."
   exit 1
 fi
 
@@ -119,7 +128,7 @@ fi
 hdr "login shell"
 FISH=$(command -v fish || true)
 if [[ -z $FISH ]]; then
-  skip "fish not installed (it is in the Brewfile; rerun after brew bundle succeeds)"
+  todo "fish not installed (it is in the Brewfile; rerun after brew bundle succeeds)"
 else
   v=$(fish --version | awk '{print $NF}')
   if (( ${v%%.*} >= 4 )); then ok "fish $v"
@@ -128,13 +137,13 @@ else
   # Both changes need a password prompt, so only offer them in a terminal.
   if grep -qxF "$FISH" /etc/shells; then ok "$FISH listed in /etc/shells"
   elif [[ -t 0 ]]; then act "add $FISH to /etc/shells (sudo)"; run sudo sh -c "echo '$FISH' >> /etc/shells"
-  else skip "$FISH not in /etc/shells; run in a terminal: echo $FISH | sudo tee -a /etc/shells"; fi
+  else todo "$FISH not in /etc/shells; run in a terminal: echo $FISH | sudo tee -a /etc/shells"; fi
 
   login=$(dscl . -read "/Users/$(id -un)" UserShell 2>/dev/null | awk '{print $2}')
   if [[ $login == "$FISH" ]]; then ok "login shell is fish"
   elif [[ -t 0 ]] && grep -qxF "$FISH" /etc/shells; then
     act "chsh -s $FISH (asks for your password)"; run chsh -s "$FISH" && newshell=1
-  else skip "login shell is ${login:-unknown}; run in a terminal: chsh -s $FISH"; fi
+  else todo "login shell is ${login:-unknown}; run in a terminal: chsh -s $FISH"; fi
 fi
 
 # ---------------------------------------------------------------- fisher
@@ -157,7 +166,7 @@ fi
 if [[ ! -f $PLUGINS ]] && ! (( restored )); then
   skip "no ~/.config/fish/fish_plugins"
 elif ! command -v fish >/dev/null || ! fish -c 'type -q fisher' 2>/dev/null; then
-  skip "fisher not available yet (it ships in the dotfiles; open a new fish shell and rerun)"
+  todo "fisher not available yet (it ships in the dotfiles; open a new fish shell and rerun)"
 else
   lc() { tr '[:upper:]' '[:lower:]' | sort; }
   want=$(git --git-dir="$H/.dotfiles" show HEAD:.config/fish/fish_plugins 2>/dev/null | lc)
@@ -180,7 +189,7 @@ if command -v tmux >/dev/null; then
   done
   if (( missing )); then act "install tmux plugins listed in tmux.conf"; run "$TPM/bin/install_plugins" >/dev/null; fi
 else
-  skip "tmux not installed (brew install tmux)"
+  todo "tmux not installed (brew install tmux)"
 fi
 
 # ---------------------------------------------------------------- television
@@ -192,7 +201,7 @@ if command -v tv >/dev/null; then
   if [[ -f $CFG/television/cable/files.toml ]]; then ok "stock channels present"
   else act "download the stock channels (tv update-channels)"; run tv update-channels >/dev/null; fi
 else
-  skip "television not installed (brew install television)"
+  todo "television not installed (brew install television)"
 fi
 
 # ---------------------------------------------------------------- fonts
@@ -235,26 +244,26 @@ else
     lr_behind=$(git -C "$LR_SRC" rev-list --count 'HEAD..@{upstream}' 2>/dev/null) || lr_behind=0
     if (( lr_behind == 0 )); then ok "source in ~/Development/link-router"
     elif [[ -n $(git -C "$LR_SRC" status --porcelain) ]]; then
-      skip "~/Development/link-router is behind origin and has local changes; pull it by hand"
+      todo "~/Development/link-router is behind origin and has local changes; pull it by hand"
     else
       act "git pull in ~/Development/link-router ($lr_behind behind origin)"
       if run git -C "$LR_SRC" merge -q --ff-only '@{upstream}'; then lr_pulled=1
-      else skip "could not fast-forward; pull it by hand"; fi
+      else todo "could not fast-forward; pull it by hand"; fi
     fi
   else
     act "git clone $LR_REPO ~/Development/link-router"
     run git clone -q "$LR_REPO" "$LR_SRC" \
-      || skip "clone failed; the repo is private, so run gh auth login first, then rerun"
+      || fail "clone failed; the repo is private, so run gh auth login first, then rerun"
   fi
   if (( ! (DRY && lr_pulled) )) && [[ -x $LR_BIN && $LR_BIN -nt $LR_SRC/main.swift && $LR_BIN -nt $LR_SRC/Info.plist ]]; then
     ok "app newer than source"
   elif [[ -x $LR_SRC/install ]] || (( DRY )); then
     act "build ~/Applications/Link Router.app"
-    run env HOME="$H" "$LR_SRC/install" >/dev/null || skip "build failed; run ~/Development/link-router/install to see why"
+    run env HOME="$H" "$LR_SRC/install" >/dev/null || fail "build failed; run ~/Development/link-router/install to see why"
   fi
   if [[ ! -x $LR_BIN ]]; then :
   elif "$LR_BIN" --is-default; then ok "Link Router is the default browser"
-  else skip "not the default browser; run: ~/Applications/Link\\ Router.app/Contents/MacOS/link-router --make-default"; fi
+  else todo "not the default browser; run: ~/Applications/Link\\ Router.app/Contents/MacOS/link-router --make-default"; fi
 fi
 
 # ---------------------------------------------------------------- emoji
@@ -266,7 +275,7 @@ if [[ -d $EM_SRC/.git ]]; then ok "~/Development/slack-emoji present"
 else
   act "git clone rix1/slack-emoji ~/Development/slack-emoji"
   run git clone -q https://github.com/rix1/slack-emoji.git "$EM_SRC" \
-    || skip "clone failed; the repo is private, so run gh auth login first, then rerun"
+    || fail "clone failed; the repo is private, so run gh auth login first, then rerun"
 fi
 
 # ---------------------------------------------------------------- ssh
@@ -280,7 +289,7 @@ SSHC=$H/.ssh/config
 AK=$H/.ssh/authorized_keys
 AK_SRC=$CFG/ssh/authorized_keys
 if [[ -S $OPSOCK ]]; then ok "1Password SSH agent running"
-else skip "1Password SSH agent is off: 1Password → Settings → Developer → Use the SSH agent"; fi
+else todo "1Password SSH agent is off: 1Password → Settings → Developer → Use the SSH agent"; fi
 
 if [[ -f $SSHC ]] && grep -qF '2BUA8C4S2C.com.1password/t/agent.sock' "$SSHC"; then
   ok "~/.ssh/config uses the 1Password agent"
@@ -308,14 +317,14 @@ fi
 
 if nc -z -G 2 127.0.0.1 22 >/dev/null 2>&1; then ok "Remote Login on"
 else
-  skip "Remote Login is off: System Settings → General → Sharing → Remote Login"
+  todo "Remote Login is off: System Settings → General → Sharing → Remote Login"
   [[ -t 0 ]] && ! (( DRY )) && open "x-apple.systempreferences:com.apple.Sharing-Settings.extension"
 fi
 
 # The App Store build of Tailscale has no CLI on PATH.
 TS=$(command -v tailscale || true)
 [[ -z $TS && -x /Applications/Tailscale.app/Contents/MacOS/Tailscale ]] && TS=/Applications/Tailscale.app/Contents/MacOS/Tailscale
-if [[ -z $TS ]]; then skip "Tailscale not installed: the Brewfile has it (cask tailscale-app), so check the brew bundle step above"
+if [[ -z $TS ]]; then todo "Tailscale not installed: the Brewfile has it (cask tailscale-app), so check the brew bundle step above"
 elif "$TS" status >/dev/null 2>&1; then
   ok "Tailscale connected"
   # Tailscale keeps the name the Mac had when it first logged in; renaming the
@@ -330,19 +339,19 @@ elif "$TS" status >/dev/null 2>&1; then
       if ! (( DRY )); then
         "$TS" set --hostname="$WANT" >/dev/null 2>&1; sleep 2
         have=$(ts_name)
-        [[ $have == "$WANT" ]] || skip "still $have: rename it in the admin console (Machines → … → Edit machine name)"
+        [[ $have == "$WANT" ]] || todo "still $have: rename it in the admin console (Machines → … → Edit machine name)"
       fi
     fi
   fi
-else skip "Tailscale is installed but not connected: open it and log in"; fi
+else todo "Tailscale is installed but not connected: open it and log in"; fi
 
 # ---------------------------------------------------------------- claude code hooks
 hdr "claude code hooks"
 SETTINGS=$H/.claude/settings.json
 HOOK=$H/.claude/skills/dotfiles/scripts/hook
 if [[ ! -x $HOOK ]]; then skip "no dotfiles skill at ~/.claude/skills/dotfiles"
-elif ! command -v jq >/dev/null; then skip "jq missing; register the hooks by hand (see ~/.claude/skills/dotfiles/SKILL.md)"
-elif [[ -f $SETTINGS ]] && ! jq -e . "$SETTINGS" >/dev/null 2>&1; then skip "~/.claude/settings.json is not valid JSON; fix it first"
+elif ! command -v jq >/dev/null; then todo "jq missing; register the hooks by hand (see ~/.claude/skills/dotfiles/SKILL.md)"
+elif [[ -f $SETTINGS ]] && ! jq -e . "$SETTINGS" >/dev/null 2>&1; then fail "~/.claude/settings.json is not valid JSON; fix it first"
 else
   if [[ ! -f $SETTINGS ]]; then
     act "create ~/.claude/settings.json"
@@ -384,8 +393,8 @@ else
   # `git worktree add`, so without treehouse it would leave no way to make one.
   if [[ ! -x $H/.local/bin/claude-worktree ]]; then skip "no ~/.local/bin/claude-worktree"
   elif ! command -v treehouse >/dev/null && [[ ! -x $H/.local/bin/treehouse ]]; then
-    skip "treehouse not installed, so Claude Code keeps its worktrees in .claude/worktrees"
-    skip "install it from fish: curl -fsSL https://kunchenguid.github.io/treehouse/install.sh | sh, then rerun"
+    todo "treehouse not installed, so Claude Code keeps its worktrees in .claude/worktrees"
+    todo "install it from fish: curl -fsSL https://kunchenguid.github.io/treehouse/install.sh | sh, then rerun"
   else
     for spec in WorktreeCreate:create:300 WorktreeRemove:remove:120 SessionEnd:sweep:60; do
       IFS=: read -r ev sub secs <<<"$spec"
@@ -442,7 +451,7 @@ else
   n_in=$(grep -c '^+' <<<"$d"); n_out=$(grep -c '^-' <<<"$d")
   if (( n_in )); then act "add $n_in shared rules to ~/.claude/settings.json"; (( DRY )) || HOME_OVERRIDE=$H "$CS" merge
   else ok "settings.json has every shared rule"; fi
-  (( n_out )) && skip "$n_out rules only on this machine; to share them: claude-settings share, then commit ~/.claude/settings.shared.json"
+  (( n_out )) && todo "$n_out rules only on this machine; to share them: claude-settings share, then commit ~/.claude/settings.shared.json"
 fi
 
 # ---------------------------------------------------------------- agent commit signing
@@ -455,7 +464,7 @@ if [[ -f $SETTINGS ]] && command -v jq >/dev/null && jq -e . "$SETTINGS" >/dev/n
   if jq -e '.env.GIT_CONFIG_KEY_0 == "commit.gpgsign" and .env.GIT_CONFIG_VALUE_0 == "false"' "$SETTINGS" >/dev/null; then
     ok "claude: commit.gpgsign=false in ~/.claude/settings.json env"
   elif jq -e '.env.GIT_CONFIG_COUNT' "$SETTINGS" >/dev/null; then
-    skip "claude: settings.json env already sets other GIT_CONFIG_* values; add commit.gpgsign=false by hand"
+    todo "claude: settings.json env already sets other GIT_CONFIG_* values; add commit.gpgsign=false by hand"
   else
     act "claude: set commit.gpgsign=false in ~/.claude/settings.json env"
     if ! (( DRY )); then
@@ -469,7 +478,7 @@ fi
 CODEX=$H/.codex/config.toml
 if [[ ! -f $CODEX ]]; then skip "codex: no ~/.codex/config.toml"
 elif grep -qE '^GIT_CONFIG_KEY_0 *= *"commit.gpgsign"' "$CODEX"; then ok "codex: commit.gpgsign=false in shell_environment_policy.set"
-elif grep -qE '^GIT_CONFIG_COUNT *=' "$CODEX"; then skip "codex: config.toml already sets other GIT_CONFIG_* values; add commit.gpgsign=false by hand"
+elif grep -qE '^GIT_CONFIG_COUNT *=' "$CODEX"; then todo "codex: config.toml already sets other GIT_CONFIG_* values; add commit.gpgsign=false by hand"
 else
   act "codex: set commit.gpgsign=false in [shell_environment_policy.set]"
   if ! (( DRY )); then
@@ -487,7 +496,10 @@ fi
 echo
 if (( changed )); then
   (( DRY )) && echo "dry run: changes pending" || echo "done: some steps changed things (open a new terminal for fonts and fish)"
-  if (( newshell )); then echo "login shell is now fish: quit this terminal and open Ghostty before installing anything else"; fi
+  if (( newshell )); then echo "login shell is now fish: quit this terminal and open Rex before installing anything else"; fi
 else
   echo "nothing to do"
 fi
+(( todos )) && printf '%s%d left for you (!)%s\n' "$YEL" "$todos" "$R"
+(( fails )) && printf '%s%d failed (✗)%s\n' "$RED" "$fails" "$R"
+exit $(( fails > 0 ))
