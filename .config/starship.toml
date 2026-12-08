@@ -14,7 +14,7 @@ $character"""
 
 [username]
 show_always = true
-format = '[$user]($style) [󰌢 mbp](bold cyan) '
+format = '[$user]($style) [󰌢 m6](bold cyan) '
 disabled = false
 
 [character]
