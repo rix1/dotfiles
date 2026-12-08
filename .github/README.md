@@ -61,8 +61,8 @@ come up along the way:
 
 One name per machine, used everywhere: the dotfiles branch is `mbp-m6`, so
 the Mac's ComputerName, LocalHostName and HostName are `rix1-mbp-m6` (`rix1`
-is the account name on every Mac), and so is its Tailscale node. Rex names
-its own node `<LocalHostName>-rex` when it first starts. Name a Mac after its hardware
+is the account name on every Mac), and so is its Tailscale node. Rex's own
+node is `rix1-mbp-m6-rex`. Name a Mac after its hardware
 (`mbp-m6`, `imac`), never "new" or "work", and never give a name to a second
 Mac, even after the first one is gone. Then the name always says which Mac
 you are on, also in the Starship badge over SSH. `dotfiles-setup` sets the
@@ -122,6 +122,7 @@ these steps in order, and each one checks before it acts:
 | fonts        | copies `~/.config/fonts/*.otf` to `~/Library/Fonts`                          |
 | starship     | builds the conversation counter with `rustc`, or links the Python fallback   |
 | link router  | where the Search browser is installed: clones Link Router to `~/Development` or fast-forwards a clean checkout, builds it into `~/Applications`, says how to make it the default browser |
+| rex          | Rex's look (theme, font, tabs, option key) where it is unset, its Tailscale node named `rix1-<branch>-rex`; reports settings changed in Rex since |
 | emoji        | clones the private `rix1/slack-emoji` to `~/Development`; the tracked `/emoji` skill links into it (needs `gh auth login`, step 7) |
 | ssh          | points `~/.ssh/config` at the 1Password agent, trusts `~/.config/ssh/authorized_keys`; checks the switches in step 8 and the Tailscale name |
 | claude       | in `~/.claude/settings.json`: the dotfiles skill hooks, the status line, the subagent view, fullscreen, and the treehouse worktree hooks once treehouse is installed (step 6) |
@@ -234,6 +235,7 @@ $HOME
 │      ├── fonts/         # LLM Logos font and its build script
 │      ├── gh/ git/       # gh config, global gitignore
 │      ├── pgcli/ litecli/
+│      ├── rex/init.lua   # Rex key bindings (rex.bind); its look is in dotfiles-setup
 │      ├── ssh/authorized_keys      # public keys every Mac trusts
 │      ├── starship.toml
 │      ├── television/

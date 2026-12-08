@@ -1,0 +1,9 @@
+-- Rex configuration, the same on every Mac (dotfiles, main).
+--
+-- Key bindings go here, with rex.bind, not in Rex's Settings: the app keeps
+-- shortcuts recorded there per machine, and they win over this file.
+-- Appearance (theme, font, tabs, option key) can't be set from here;
+-- dotfiles-setup writes it to the app's defaults (see the rex step there).
+--
+-- After an edit: rex config reload. To check: rex config check, rex keymap.
+-- Docs: https://www.superlogical.com/rex/docs/customize/config.md

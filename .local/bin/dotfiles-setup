@@ -22,6 +22,8 @@
 #   link router where the Search browser is installed: Link Router cloned to ~/Development, or
 #               fast-forwarded when the checkout is clean and behind, and built into
 #               ~/Applications; checks (does not change) the default browser
+#   rex         the app's appearance from REX_PREFS where it is unset (a fresh Mac), differences
+#               reported; its Tailscale node renamed to rix1-<machine branch>-rex
 #   emoji       ~/Development/slack-emoji cloned (private), which the tracked /emoji skill links into
 #   ssh         ~/.ssh/config uses the 1Password agent, ~/.config/ssh/authorized_keys trusted;
 #               checks (does not change) the agent toggle and Remote Login; Tailscale connected,
@@ -264,6 +266,58 @@ else
   if [[ ! -x $LR_BIN ]]; then :
   elif "$LR_BIN" --is-default; then ok "Link Router is the default browser"
   else todo "not the default browser; run: ~/Applications/Link\\ Router.app/Contents/MacOS/link-router --make-default"; fi
+fi
+
+# ---------------------------------------------------------------- rex
+# init.lua (tracked) can bind keys but not set the look, which the app keeps
+# in its defaults. These are written where they are unset, as on a fresh Mac
+# before Rex first opens (README step 5). A value changed in Rex's Settings is
+# reported, not overwritten: change it here too, or set it back in Rex.
+REX_PREFS=(
+  "Workspace.darkThemeID|string|abyssal-trench"
+  "Workspace.lightThemeID|string|merino-light"
+  "Workspace.interfaceStyle|string|useTheme"
+  "Workspace.terminalFontName|string|iA Writer Mono V"
+  "Workspace.terminalFontPointSize|int|13"
+  "Workspace.terminalImproveTextContrast|bool|1"
+  "Workspace.terminalCursorStyle|string|block"
+  "Workspace.terminalOptionKeyBehavior|string|rightActsAsAlt"
+  "Workspace.tabStyle|string|vertical"
+  "Workspace.tabIconTintMode|string|off"
+  "Workspace.sidebarPosition|string|left"
+  "Workspace.sidebarShowsActivity|bool|0"
+  "Workspace.paneDensity|string|comfortable"
+  "Workspace.inactivePaneFadeMode|string|both"
+  "Workspace.usesStandardInactiveWindowPaneStyles|bool|1"
+  "Workspace.animationStyle|string|snappy"
+  "Workspace.activityGrouping|string|priority"
+  "Workspace.playsProgramActivitySounds|bool|0"
+)
+hdr "rex"
+REXD=com.superlogical.rex
+if [[ ! -d /Applications/Rex.app ]]; then skip "Rex not installed (cask rex-app, in the Brewfile)"
+else
+  pending=0 differs=0
+  for p in "${REX_PREFS[@]}"; do
+    IFS='|' read -r key type want <<<"$p"
+    have=$(defaults read "$REXD" "$key" 2>/dev/null) || have=""
+    if [[ $have == "$want" ]]; then :
+    elif [[ -z $have ]]; then act "set Rex ${key#Workspace.} to $want"; run defaults write "$REXD" "$key" "-$type" "$want"; pending=1
+    else differs=1; todo "Rex ${key#Workspace.} is $have here, $want in dotfiles-setup: change one of them"; fi
+  done
+  (( pending || differs )) || ok "appearance as in dotfiles-setup (${#REX_PREFS[@]} settings)"
+  # Rex runs its own Tailscale node, named after the Mac when it first starts.
+  # The app also remembers the name it asked for, so set both.
+  if [[ -n $WANT ]] && command -v rex >/dev/null && command -v jq >/dev/null; then
+    rname=$(rex --autostart=false whoami --json 2>/dev/null | jq -r '.tailscale.dns_name // "" | split(".")[0]')
+    if [[ -z $rname ]]; then skip "Rex's Tailscale node is off or the server isn't running"
+    elif [[ $rname == "$WANT-rex" ]]; then ok "Rex Tailscale name $rname"
+    else act "rename Rex's Tailscale node $rname → $WANT-rex"; run rex --autostart=false server tailscale rename "$WANT-rex" >/dev/null; fi
+    saved=$(defaults read "$REXD" rex.server.tailnet-hostname 2>/dev/null || true)
+    if [[ -n $saved && $saved != "$WANT-rex" ]]; then
+      act "set Rex's saved tailnet name $saved → $WANT-rex"; run defaults write "$REXD" rex.server.tailnet-hostname "$WANT-rex"
+    fi
+  fi
 fi
 
 # ---------------------------------------------------------------- emoji
