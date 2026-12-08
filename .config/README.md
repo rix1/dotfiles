@@ -103,13 +103,11 @@ back to back. The two-cell version is the default.
 | Anthropic "A" | `U+F8003`   | `U+F8013` `U+F8023`      |
 
 The glyphs are set in `~/.config/fish/config.fish` through
-`LLM_COUNT_CLAUDE_ICON` / `LLM_COUNT_CODEX_ICON`, and Ghostty maps the
-codepoint range to the font with
-`font-codepoint-map = U+F8000-U+F80FF=LLM Logos` in its config
-(`~/Library/Application Support/com.mitchellh.ghostty/config`). Any machine that
-displays the prompt (the one running Ghostty, also when SSHing into another)
-needs the font installed and the Ghostty line present; `dotfiles-setup`
-(`conf setup`) does both.
+`LLM_COUNT_CLAUDE_ICON` / `LLM_COUNT_CODEX_ICON`. No other font covers the
+range, so the terminal finds them in LLM Logos through macOS font fallback.
+The machine that displays the prompt (the one running Rex, also when SSHing
+into another) needs the font installed; `dotfiles-setup` (`conf setup`) does
+that.
 
 See the "Fonts" section below for how the font is built. The old text fallbacks
 were `✻` (Claude) and the Nerd Font robot `󰚩` (Codex); set the env vars to
@@ -258,7 +256,6 @@ Rebuild after changing the SVGs or the sizing, then `conf setup` installs it:
 uv run --with fonttools --with skia-pathops python ~/.config/fonts/build-llm-logos.py ~/.config/fonts/LLMLogos.otf ~/.config/fonts/simple-icons
 ```
 
-Ghostty picks up new fonts in new windows/tabs. `ghostty +list-fonts
---family="LLM Logos"` confirms it resolves. The range `U+F8000`–`U+F8FFF` was
-chosen because Nerd Fonts do not use it, so the mapping cannot shadow an
+New windows and tabs pick up a rebuilt font. The range `U+F8000`–`U+F8FFF` was
+chosen because Nerd Fonts do not use it, so the glyphs cannot shadow an
 existing icon.

@@ -40,9 +40,12 @@ signing off for every agent commit, in any repo: it puts
 - **`main`** holds everything that is the same on every machine: fish
   functions and config, television, tmux, git, starship, the fonts, the
   Claude Code skills, this file.
-- **`mbp`** and **`imac`** are *machine overlays*. Each is `main` plus a
-  handful of commits with machine-specific values: AeroSpace gaps and borders,
-  the Starship prompt symbol, the `imac` SSH helper.
+- **`mbp`**, **`imac`** and **`mbp-m6`** are *machine overlays*. Each is
+  `main` plus a handful of commits with machine-specific values: AeroSpace
+  gaps and resize steps, the Starship badge, the `imac` SSH helper.
+- A machine branch is named after the hardware and never reused; the Mac's
+  hostname is `rikards-<branch>` (`dotfiles-setup` sets it), and so is its
+  Tailscale node. See "Naming a machine" in `~/.github/README.md`.
 - The machine branches are **never merged into `main`** and never into each
   other. They are always **rebased on top of `main`**, so that `main..mbp`
   and `main..imac` stay short lists of overrides. Their history is rewritten
@@ -100,12 +103,11 @@ a file are resolved by keeping the deletion; any other conflict aborts and
 tells you. It is idempotent and pushes with `--force-with-lease`.
 
 `conf setup` runs `~/.local/bin/dotfiles-setup`, the per-machine
-provisioning: Homebrew present, everything in `~/.config/Brewfile` installed
+provisioning: the Mac named `rikards-<branch>`, Homebrew present, everything in `~/.config/Brewfile` installed
 (`brew bundle`, never upgrades or removes), fish >= 4 as the login shell,
 fisher plugins from `fish_plugins`, tpm and the tmux plugins, television's
 stock channels (`tv update-channels`), fonts from
-`~/.config/fonts` into `~/Library/Fonts`, the Ghostty `font-codepoint-map`
-line, the Starship counter binary, Link Router where the Search browser is
+`~/.config/fonts` into `~/Library/Fonts`, the Starship counter binary, Link Router where the Search browser is
 installed (cloned to `~/Development/link-router`, or fast-forwarded when that
 checkout is clean and behind, and built into `~/Applications`; it checks, but
 cannot change, the default browser), SSH through the 1Password

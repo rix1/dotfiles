@@ -33,8 +33,8 @@ come up along the way:
 - the password of your user account (`sudo`, `chsh`)
 - a GitHub login (`gh auth login`; pushing a machine branch needs it)
 - your GPG key, because commits are signed (`.gitconfig` has
-  `commit.gpgsign = true`). If it lives on Keybase, see
-  [this guide](https://blog.scottlowe.org/2017/09/06/using-keybase-gpg-macos/).
+  `commit.gpgsign = true`). It is a document in 1Password,
+  "GPG commit signing key (C75D059E)"; step 7 imports it.
 - your 1Password login. The SSH key the Macs use to reach each other lives
   only in 1Password, so you never run `ssh-keygen` on a new Mac.
 
@@ -53,6 +53,19 @@ come up along the way:
 3. **Check out the dotfiles before configuring any app.** Apps then find their
    config on first launch, and the checkout can't fail because an app already
    wrote a file of the same name.
+4. **Name the Mac before Tailscale and Rex start.** Both copy the Mac's name
+   the first time they run and keep it. `dotfiles-setup` names the Mac before
+   it installs anything (see "Naming a machine" below).
+
+### Naming a machine
+
+One name per machine, used everywhere: the dotfiles branch is `mbp-m6`, so
+the Mac's ComputerName, LocalHostName and HostName are `rikards-mbp-m6`, and
+so are its Tailscale node and its Rex host. Name a Mac after its hardware
+(`mbp-m6`, `imac`), never "new" or "work", and never give a name to a second
+Mac, even after the first one is gone. Then the name always says which Mac
+you are on, also in the Starship badge over SSH. `dotfiles-setup` sets the
+three macOS names from the branch and reports a Tailscale name that differs.
 
 ### Steps
 
@@ -74,7 +87,15 @@ used for the next two steps, and fish gets Homebrew from
 git clone --bare https://github.com/rix1/dotfiles ~/.dotfiles
 alias conf='git --git-dir=$HOME/.dotfiles --work-tree=$HOME'
 conf config status.showUntrackedFiles no
-conf checkout mbp               # or imac; for a new machine: conf checkout -b <name> main
+conf checkout mbp-m6            # an existing machine's branch
+```
+
+For a new machine, make its branch from the machine whose overlay fits best
+(same screen size: same AeroSpace values), or from `main`, then change the
+Starship badge to the new name once you are in fish:
+
+```sh
+conf checkout -b mbp-m6 mbp     # or: conf checkout -b <name> main
 ```
 
 **4. Sync and set up.** Still in zsh, in Terminal:
@@ -90,19 +111,21 @@ these steps in order, and each one checks before it acts:
 
 | Step         | What it does                                                                 |
 | ------------ | ---------------------------------------------------------------------------- |
+| hostname     | names the Mac `rikards-<branch>` (sudo), before anything is installed        |
 | homebrew     | stops here if `brew` is missing                                              |
 | brewfile     | `brew bundle install` for anything in `~/.config/Brewfile` that is missing   |
 | login shell  | adds fish to `/etc/shells` (sudo), then `chsh -s` (asks for your password)   |
 | fisher       | registers the checked-out plugins with fisher, then `fisher update`          |
 | tmux         | clones tpm, installs the plugins from `tmux.conf`                            |
+| television   | downloads the stock channels the key bindings open                           |
 | fonts        | copies `~/.config/fonts/*.otf` to `~/Library/Fonts`                          |
-| ghostty      | adds the `font-codepoint-map` line for the LLM logo glyphs                   |
 | starship     | builds the conversation counter with `rustc`, or links the Python fallback   |
 | link router  | where the Search browser is installed: clones Link Router to `~/Development` or fast-forwards a clean checkout, builds it into `~/Applications`, says how to make it the default browser |
-| ssh          | points `~/.ssh/config` at the 1Password agent, trusts `~/.config/ssh/authorized_keys`; checks the switches in step 8 |
-| claude hooks | registers the dotfiles skill hooks in `~/.claude/settings.json`              |
+| ssh          | points `~/.ssh/config` at the 1Password agent, trusts `~/.config/ssh/authorized_keys`; checks the switches in step 8 and the Tailscale name |
+| claude       | in `~/.claude/settings.json`: the dotfiles skill hooks, the status line, the subagent view, fullscreen, and the treehouse worktree hooks once treehouse is installed (step 6) |
+| signing      | turns commit signing off for Claude Code's and Codex's shells (agents can't answer the GPG prompt) |
 
-**5. Switch to fish.** Quit Terminal and open Ghostty, which was installed in
+**5. Switch to fish.** Quit Terminal and open Rex, which was installed in
 step 4. You get the Starship prompt and no errors. From here on, install
 everything from fish.
 
@@ -111,10 +134,18 @@ ones you need:
 
 ```fish
 curl -fsSL https://claude.ai/install.sh | bash                       # Claude Code
+curl -fsSL https://kunchenguid.github.io/treehouse/install.sh | sh   # treehouse, the worktree pool
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh       # rustc, for the Starship counter
 ```
 
-Then run `conf setup` again: it now has `rustc` to build the counter binary.
+[treehouse](https://github.com/kunchenguid/treehouse) is not in Homebrew. It
+keeps a pool of worktrees per repo under `~/.treehouse`; the `claude-worktree`
+hooks make Claude Code take its worktrees from that pool, and the `treehouse`
+and `worktrees` television channels list them. It updates itself
+(`treehouse update`).
+
+Then run `conf setup` again: it now has `rustc` to build the counter binary
+and treehouse to register the worktree hooks.
 
 **7. Accounts, then the first sync.** The git credential helper for github.com
 is `gh`, so log in with it instead of setting up SSH keys:
@@ -124,7 +155,12 @@ gh auth login
 conf sync                       # pushes a new machine branch; afterwards just run it whenever
 ```
 
-Import your GPG key before your first commit (see "What you start with").
+Import your GPG key before your first commit:
+
+```fish
+op signin
+op document get "GPG commit signing key (C75D059E)" | gpg --import
+```
 
 `conf sync` runs `conf setup` again. With Search installed and `gh` logged in,
 it can now clone Link Router (a private repo) and build it; it prints the one
@@ -140,7 +176,8 @@ flip them by hand; `conf setup` reports which are still off:
   Quit and reopen 1Password once, so it picks up `agent.toml`.
 - System Settings → General → Sharing → **Remote Login**.
 - [Tailscale](https://tailscale.com/download): the Brewfile installs it
-  (`tailscale-app`); open it and log in. Leave Tailscale SSH off; plain sshd
+  (`tailscale-app`); open it and log in. The node takes the Mac's name, which
+  step 4 already set; `conf setup` says if they differ. Leave Tailscale SSH off; plain sshd
   with the key is what the Macs use. A reinstall registers the Mac as a new
   machine (`<name>-1`), and the old name then points at a dead node: remove
   the old machine in the admin console and rename the new one.
@@ -154,8 +191,8 @@ ssh -o BatchMode=yes <other-mac> true; and echo ok
 
 ## Day to day
 
-Every machine has its own branch (`mbp`, `imac`) that is `main` plus a few
-machine-specific commits. Shared changes go on `main`, machine-specific ones on
+Every machine has its own branch (`mbp`, `imac`, `mbp-m6`), named as in
+"Naming a machine", that is `main` plus a few machine-specific commits. Shared changes go on `main`, machine-specific ones on
 the machine branch. `conf sync` rebases this machine's branch onto `main`,
 pushes it, and runs `conf setup` (`dotfiles-setup`); both are idempotent, so
 run them whenever. A tool that every machine needs goes in the Brewfile, and
@@ -165,6 +202,17 @@ The full workflow, including how to commit to `main` without checking it out
 in `$HOME`, is in [`.config/AGENTS.md`](../.config/AGENTS.md). What the
 individual tools do and how to rebuild them is in
 [`.config/README.md`](../.config/README.md).
+
+### Two Macs of the same kind, and retiring one
+
+While an old and a new laptop are both in use, each has its own branch and
+name, and a shared change goes on `main` as always. Overlay values both want
+(AeroSpace for the same screen) sit in both branches; that is fine for the
+overlap. When the old one is retired:
+
+- `conf push origin --delete <branch>`
+- remove its node in the Tailscale admin console
+- drop it as a peer in `baton` on the other Macs
 
 ### Navigating the configuration
 
@@ -201,8 +249,7 @@ glyphs the Starship prompt uses. `conf setup` installs it into
 
 The terminal font is iA Writer Mono, installed from the Brewfile (the LLM Logos
 build script measures it). Starship and the fish plugins also use Nerd Font
-glyphs. Ghostty ships those built in, so any font works there; in another
-terminal, pick a patched font such as
+glyphs. If a terminal shows boxes for them, pick a patched font such as
 [FiraCode Nerd Font](https://github.com/ryanoasis/nerd-fonts/tree/master/patched-fonts/FiraCode).
 
 ### Troubleshooting
