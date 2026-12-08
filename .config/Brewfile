@@ -20,6 +20,7 @@ brew "ripgrep"
 brew "git-delta"     # git core.pager
 brew "glow"          # markdown in the terminal
 brew "neovim"        # git core.editor
+brew "tree-sitter-cli" # nvim-treesitter builds parsers with it
 brew "gnupg"         # commits are signed
 brew "pinentry-mac"
 brew "gh"            # git credential helper for github.com
@@ -31,10 +32,26 @@ brew "jq"            # imac-ports reads rex JSON
 brew "displayplacer" # lowres
 brew "imagemagick"   # heic2jpg
 
+# Work: Cloudflare, AWS, databases, git
+brew "wrangler"
+brew "cloudflared"
+brew "awscli"
+brew "pgcli"         # config in ~/.config/pgcli
+brew "litecli"       # config in ~/.config/litecli
+brew "git-absorb"
+brew "mkcert"
+
 cask "1password"   # SSH agent for every ssh connection (dotfiles-setup, ssh step)
 cask "tailscale-app" # how the Macs reach each other (ssh, the imac function); brings the tailscale CLI
-cask "ghostty"
+cask "rex-app"     # the terminal
 cask "aerospace"
 cask "zed"
 cask "font-ia-writer-mono"   # terminal font; fonts/build-llm-logos.py measures it
 cask "slack"
+cask "1password-cli" # op: GPG key import (README step 7), fish functions
+cask "raycast"       # settings sync through Raycast's own account
+cask "cleanshot"
+cask "superhuman"
+cask "codex"
+cask "google-chrome"
+# Reflect is not here on purpose: it is my own build (reflect-personal), not upstream
