@@ -27,7 +27,8 @@ while true
     # Wait for copies in progress to finish: sizes must hold still for a second.
     set -l before (stat -f %z $files)
     sleep 1
-    test "$before" = "$(stat -f %z $files)"; or continue
+    set -l after (stat -f %z $files)
+    test "$before" = "$after"; or continue
 
     for f in $files
         if heic2jpg $f
