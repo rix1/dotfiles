@@ -1,0 +1,40 @@
+#!/opt/homebrew/bin/fish
+# Converts HEIC/HEIF files dropped into ~/Desktop/HEIC to JPG with heic2jpg,
+# leaving the JPGs in the folder and moving the originals into its originals/ subfolder.
+# launchd runs it whenever the folder changes: ~/Library/LaunchAgents/com.rix1.heic-drop.plist
+# Log: ~/Library/Logs/heic-drop.log
+
+set -l dir ~/Desktop/HEIC
+set -l originals $dir/originals
+set -l failed $dir/failed
+mkdir -p $originals
+
+# Moves a file into a folder without overwriting a file of the same name there.
+function _heic_drop_move -a file dest
+    set -l name (path basename $file)
+    set -l target $dest/$name
+    if test -e $target
+        set target $dest/(path change-extension '' $name)-(date +%Y%m%d-%H%M%S).(path extension $name | string sub -s 2)
+    end
+    mv -n $file $target
+end
+
+# Loop until the folder is empty of HEICs: more may arrive while we work.
+while true
+    set -l files (find $dir -maxdepth 1 -type f \( -iname '*.heic' -o -iname '*.heif' \))
+    test (count $files) -eq 0; and break
+
+    # Wait for copies in progress to finish: sizes must hold still for a second.
+    set -l before (stat -f %z $files)
+    sleep 1
+    test "$before" = "$(stat -f %z $files)"; or continue
+
+    for f in $files
+        if heic2jpg $f
+            _heic_drop_move $f $originals
+        else
+            mkdir -p $failed
+            _heic_drop_move $f $failed
+        end
+    end
+end
