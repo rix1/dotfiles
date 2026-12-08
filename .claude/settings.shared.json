@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__pencil"
+    ]
+  },
+  "autoMode": {
+    "soft_deny": [
+      "$defaults",
+      "bash(wrangler deploy:*)",
+      "Bash(wrangler versions upload:*)"
+    ]
+  }
+}

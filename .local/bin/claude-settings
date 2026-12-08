@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# claude-settings — share parts of ~/.claude/settings.json between the Macs.
+#
+#   claude-settings diff    rules one side lacks: "+" only in settings.shared.json,
+#                           "-" only in this machine's settings.json
+#   claude-settings merge   add the shared rules to settings.json (dotfiles-setup runs this)
+#   claude-settings share   add this machine's rules to settings.shared.json; commit it after
+#
+# ~/.claude/settings.shared.json is tracked in the dotfiles, which are public.
+# Only the lists in PATHS are shared. Everything else in settings.json stays on
+# the machine: model and effort (they change through the day), hooks and env
+# (dotfiles-setup writes those), and autoMode.environment, which describes the
+# company's systems and must not go into a public repo. Both directions only
+# add rules; to drop one, remove it from the shared file and each settings.json.
+
+set -euo pipefail
+
+H=${HOME_OVERRIDE:-$HOME}
+LOCAL=$H/.claude/settings.json
+SHARED=$H/.claude/settings.shared.json
+PATHS='[["permissions","allow"],["permissions","deny"],["permissions","ask"],["autoMode","allow"],["autoMode","soft_deny"]]'
+
+die() { echo "claude-settings: $*" >&2; exit 1; }
+command -v jq >/dev/null || die "jq is not installed"
+[[ -f $SHARED ]] || die "no $SHARED"
+[[ -f $LOCAL ]] || echo '{}' > "$LOCAL"
+
+# add FROM INTO: print INTO with the shared lists of FROM appended where missing
+add() {
+	jq --slurpfile from "$1" --argjson P "$PATHS" '
+	  reduce $P[] as $p (.;
+	    (($from[0] | getpath($p)) // []) as $add
+	    | if ($add | length) == 0 then .
+	      else ((getpath($p)) // []) as $cur | setpath($p; $cur + ($add - $cur)) end)' "$2"
+}
+
+# write FILE from stdin, keeping the file (and its permissions) in place
+put() { local tmp; tmp=$(mktemp); cat > "$tmp"; jq -e . "$tmp" >/dev/null || die "bad JSON for $1"; cat "$tmp" > "$1"; rm -f "$tmp"; }
+
+case ${1:-} in
+diff)
+	jq -rn --slurpfile l "$LOCAL" --slurpfile s "$SHARED" --argjson P "$PATHS" '
+	  $P[] as $p
+	  | ((($l[0] | getpath($p)) // []) | map(tostring)) as $here
+	  | ((($s[0] | getpath($p)) // []) | map(tostring)) as $shared
+	  | (($shared - $here)[] | "+ \($p | join(".")) \(.)"),
+	    (($here - $shared)[] | "- \($p | join(".")) \(.)")'
+	;;
+merge) add "$SHARED" "$LOCAL" | put "$LOCAL" ;;
+share) add "$LOCAL" "$SHARED" | put "$SHARED" ;;
+*) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; [[ ${1:-} == -h || ${1:-} == --help ]] ;;
+esac

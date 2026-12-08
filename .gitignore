@@ -92,6 +92,7 @@ scripts/k8s-shell-custom.sh
 !.claude/skills/
 !.claude/CLAUDE.md
 !.claude/about-me.md
+!.claude/settings.shared.json
 
 # Codex: only the global AGENTS.md is tracked; the rest is state or secrets
 .codex/*

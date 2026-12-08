@@ -125,6 +125,7 @@ these steps in order, and each one checks before it acts:
 | emoji        | clones the private `rix1/slack-emoji` to `~/Development`; the tracked `/emoji` skill links into it (needs `gh auth login`, step 7) |
 | ssh          | points `~/.ssh/config` at the 1Password agent, trusts `~/.config/ssh/authorized_keys`; checks the switches in step 8 and the Tailscale name |
 | claude       | in `~/.claude/settings.json`: the dotfiles skill hooks, the status line, the subagent view, fullscreen, and the treehouse worktree hooks once treehouse is installed (step 6) |
+| claude settings | adds the permission and auto mode rules in `~/.claude/settings.shared.json` to `settings.json`, and lists rules only this Mac has (`claude-settings share` copies them over) |
 | signing      | turns commit signing off for Claude Code's and Codex's shells (agents can't answer the GPG prompt) |
 
 **5. Switch to fish.** Quit Terminal and open Rex, which was installed in
@@ -220,7 +221,8 @@ overlap. When the old one is retired:
 
 ```
 $HOME
-├── .claude/skills/       # Claude Code skills (SKILL.md + scripts); the rest of .claude is ignored
+├── .claude/skills/       # Claude Code skills (SKILL.md + scripts)
+├── .claude/settings.shared.json  # permission and auto mode rules for every Mac; the rest of .claude is ignored
 ├── .config/              # Most config goes here
 │      ├── AGENTS.md      # How the repo works: branches, conf, what to commit where
 │      ├── Brewfile       # What every machine needs; installed by dotfiles-setup

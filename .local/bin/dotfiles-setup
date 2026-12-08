@@ -31,7 +31,8 @@
 #               the claude-worktree hooks (WorktreeCreate, WorktreeRemove, SessionEnd) where treehouse is
 #               installed (it is not in Homebrew; the step prints its installer), so Claude Code's
 #               worktrees come from the treehouse pool
-#               and tui set to fullscreen
+#               and tui set to fullscreen; the rules in ~/.claude/settings.shared.json added
+#               (claude-settings merge), and rules only this machine has reported
 #   signing     commit.gpgsign=false in the Claude Code and Codex shell environments (agents can't sign)
 
 set -uo pipefail
@@ -427,6 +428,21 @@ else
       tmp=$(mktemp) && jq '.tui = "fullscreen"' "$SETTINGS" > "$tmp" && mv "$tmp" "$SETTINGS"
     fi
   fi
+fi
+
+# ---------------------------------------------------------------- claude shared settings
+# Permission and auto mode rules are the same on every Mac; the rest of
+# settings.json is not. See ~/.local/bin/claude-settings.
+hdr "claude shared settings"
+CS=$H/.local/bin/claude-settings
+if [[ ! -x $CS || ! -f $H/.claude/settings.shared.json ]]; then skip "no claude-settings or settings.shared.json"
+elif ! command -v jq >/dev/null; then skip "jq missing"
+else
+  d=$(HOME_OVERRIDE=$H "$CS" diff 2>/dev/null)
+  n_in=$(grep -c '^+' <<<"$d"); n_out=$(grep -c '^-' <<<"$d")
+  if (( n_in )); then act "add $n_in shared rules to ~/.claude/settings.json"; (( DRY )) || HOME_OVERRIDE=$H "$CS" merge
+  else ok "settings.json has every shared rule"; fi
+  (( n_out )) && skip "$n_out rules only on this machine; to share them: claude-settings share, then commit ~/.claude/settings.shared.json"
 fi
 
 # ---------------------------------------------------------------- agent commit signing
