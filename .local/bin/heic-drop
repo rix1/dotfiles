@@ -1,10 +1,10 @@
 #!/opt/homebrew/bin/fish
-# Converts HEIC/HEIF files dropped into ~/Desktop/HEIC to JPG with heic2jpg,
+# Converts HEIC/HEIF files dropped into ~/Desktop/HEIC Drop to JPG with heic2jpg,
 # leaving the JPGs in the folder and moving the originals into its originals/ subfolder.
 # launchd runs it whenever the folder changes: ~/Library/LaunchAgents/com.rix1.heic-drop.plist
 # Log: ~/Library/Logs/heic-drop.log
 
-set -l dir ~/Desktop/HEIC
+set -l dir ~/Desktop/"HEIC Drop"
 set -l originals $dir/originals
 set -l failed $dir/failed
 mkdir -p $originals
