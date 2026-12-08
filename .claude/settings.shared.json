@@ -1,7 +1,8 @@
 {
   "permissions": {
     "allow": [
-      "mcp__pencil"
+      "mcp__pencil",
+      "Bash(no-mistakes axi *)"
     ]
   },
   "autoMode": {
