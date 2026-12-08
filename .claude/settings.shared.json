@@ -8,8 +8,7 @@
   "autoMode": {
     "soft_deny": [
       "$defaults",
-      "bash(wrangler deploy:*)",
-      "Bash(wrangler versions upload:*)"
+      "Manual Cloudflare Deploy: Deploying or changing live traffic for a Cloudflare Worker by hand instead of via GitHub Actions on push to main. This covers `wrangler deploy`/`publish`, `wrangler versions upload`/`deploy`, `wrangler rollback`, and `wrangler triggers deploy`, however invoked: `npx`, `pnpm exec`, or a package.json script that wraps them. It applies to any `--env`, including staging. It clears only when the user explicitly asks for this specific deploy in this session; \"fix it and ship\" or \"push this\" does not clear it."
     ]
   }
 }
