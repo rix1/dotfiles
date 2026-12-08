@@ -14,13 +14,11 @@ start-at-login = true
 auto-reload-config = true
 
 # Commands that run after AeroSpace startup:
-# - window borders (JankyBorders)
 # - each workspace to its home monitor (external or laptop screen). Not a force
 #   assignment, so alt-shift-tab can still move a workspace afterwards. The
 #   homes are in ~/.config/aerospace/home-workspaces.
 # See: https://nikitabobko.github.io/AeroSpace/commands
 after-startup-command = [
-    'exec-and-forget borders active_color=0xffe1e3e4 inactive_color=0xff494d64 width=5.0',
     'exec-and-forget sleep 2; ~/.config/aerospace/home-workspaces',
 ]
 
@@ -78,7 +76,6 @@ on-window-detected = [
     { if = 'test %{app-bundle-id} = com.officecommun.search', run = 'move-node-to-workspace 1' },
     { if = 'test %{app-bundle-id} = com.google.Chrome', run = 'move-node-to-workspace 2' },
     { if = 'test %{app-bundle-id} = com.superlogical.rex', run = 'move-node-to-workspace 3' },
-    { if = 'test %{app-bundle-id} = com.mitchellh.ghostty', run = ['layout floating', 'move-node-to-workspace 3'] },
     { if = 'test %{app-bundle-id} = com.spotify.client', run = ['move-node-to-workspace 4', 'layout h_accordion'] },
     { if = 'test %{app-bundle-id} = com.linear', run = 'move-node-to-workspace 8' },
     { if = 'test %{app-bundle-id} = com.superhuman.electron', run = ['move-node-to-workspace 9', 'layout h_accordion'] },
