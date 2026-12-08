@@ -22,6 +22,7 @@
 #   link router where the Search browser is installed: Link Router cloned to ~/Development, or
 #               fast-forwarded when the checkout is clean and behind, and built into
 #               ~/Applications; checks (does not change) the default browser
+#   emoji       ~/Development/slack-emoji cloned (private), which the tracked /emoji skill links into
 #   ssh         ~/.ssh/config uses the 1Password agent, ~/.config/ssh/authorized_keys trusted;
 #               checks (does not change) the agent toggle and Remote Login; Tailscale connected,
 #               and its node renamed to this machine's name
@@ -253,6 +254,18 @@ else
   if [[ ! -x $LR_BIN ]]; then :
   elif "$LR_BIN" --is-default; then ok "Link Router is the default browser"
   else skip "not the default browser; run: ~/Applications/Link\\ Router.app/Contents/MacOS/link-router --make-default"; fi
+fi
+
+# ---------------------------------------------------------------- emoji
+# ~/.claude/skills/emoji is a tracked symlink into this private repo; the
+# emoji images are too big, and not mine to publish, for the dotfiles.
+hdr "emoji skill"
+EM_SRC=$H/Development/slack-emoji
+if [[ -d $EM_SRC/.git ]]; then ok "~/Development/slack-emoji present"
+else
+  act "git clone rix1/slack-emoji ~/Development/slack-emoji"
+  run git clone -q https://github.com/rix1/slack-emoji.git "$EM_SRC" \
+    || skip "clone failed; the repo is private, so run gh auth login first, then rerun"
 fi
 
 # ---------------------------------------------------------------- ssh
