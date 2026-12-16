@@ -1,0 +1,6 @@
+{
+  "name": "parked",
+  "version": "0.1.0",
+  "description": "Ctrl+S parks the prompt draft in a list instead of stashing it; pick one later to put it back in the prompt.",
+  "types": "./types/index.d.ts"
+}
