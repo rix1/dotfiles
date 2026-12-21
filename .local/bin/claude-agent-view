@@ -9,16 +9,30 @@
 set -eu
 
 follow() {
+	# Rendered the way Claude Code shows a conversation: "> " for the prompt,
+	# "⏺" for text and tool calls, "⎿" under a call for the first line of its
+	# result. User text that starts with "<" is harness injection
+	# (system reminders), not the prompt, and is skipped.
 	tail -n +1 -F "$1" 2>/dev/null | jq --unbuffered -r '
-	  select(.type == "assistant" or .type == "user") | .message.content
-	  | if type == "string" then empty else .[] end
-	  | if .type == "text" then "\u001b[1m▍\u001b[0m " + .text
-	    elif .type == "tool_use" then "\u001b[36m→ \(.name)\u001b[0m "
-	      + ((.input.description // .input.file_path // .input.command // .input.pattern // "") | tostring | .[0:160])
-	    elif .type == "tool_result" then "\u001b[2m  ↳ "
-	      + ((.content | if type == "array" then (map(.text? // "") | join(" ")) else tostring end) | gsub("\n"; " ") | .[0:140])
-	      + "\u001b[0m"
-	    else empty end'
+	  def hang($first): rtrimstr("\n") | split("\n") | (.[0] |= $first + .)
+	    | (.[1:] |= map("  " + .)) | join("\n");
+	  def prompt: if startswith("<") then empty
+	    else "\n" + hang("\u001b[2m>\u001b[0m ") end;
+	  select(.type == "assistant" or .type == "user") | .type as $role | .message.content
+	  | if type == "string" then (if $role == "user" then prompt else empty end)
+	    else .[]
+	    | if .type == "text" then
+	        if $role == "user" then (.text | prompt) else "\n" + (.text | hang("⏺ ")) end
+	      elif .type == "tool_use" then "\n\u001b[32m⏺\u001b[0m \u001b[1m\(.name)\u001b[0m("
+	        + ((.input.description // .input.file_path // .input.command // .input.pattern
+	          // .input.url // .input.query // .input.skill // "")
+	          | tostring | gsub("\n"; " ") | .[0:160]) + ")"
+	      elif .type == "tool_result" then "\u001b[2m  ⎿  "
+	        + ((.content | if type == "array" then (map(.text? // "") | join(" ")) else tostring end)
+	          | gsub("^\\s+"; "") | split("\n")[0] | .[0:140])
+	        + "\u001b[0m"
+	      else empty end
+	    end'
 }
 
 hook() {
