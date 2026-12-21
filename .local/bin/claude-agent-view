@@ -12,25 +12,32 @@ follow() {
 	# Rendered the way Claude Code shows a conversation: "> " for the prompt,
 	# "⏺" for text and tool calls, "⎿" under a call for the first line of its
 	# result. User text that starts with "<" is harness injection
-	# (system reminders), not the prompt, and is skipped.
+	# (system reminders), not the prompt, and is skipped. The subagent's final
+	# report (the SubagentHandback call) is shown in full, like its other text,
+	# and the call's own acknowledgement is dropped.
 	tail -n +1 -F "$1" 2>/dev/null | jq --unbuffered -r '
 	  def hang($first): rtrimstr("\n") | split("\n") | (.[0] |= $first + .)
 	    | (.[1:] |= map("  " + .)) | join("\n");
 	  def prompt: if startswith("<") then empty
 	    else "\n" + hang("\u001b[2m>\u001b[0m ") end;
+	  def result: if type == "array" then (map(.text? // "") | join(" ")) else tostring end;
 	  select(.type == "assistant" or .type == "user") | .type as $role | .message.content
 	  | if type == "string" then (if $role == "user" then prompt else empty end)
 	    else .[]
 	    | if .type == "text" then
 	        if $role == "user" then (.text | prompt) else "\n" + (.text | hang("⏺ ")) end
-	      elif .type == "tool_use" then "\n\u001b[32m⏺\u001b[0m \u001b[1m\(.name)\u001b[0m("
-	        + ((.input.description // .input.file_path // .input.command // .input.pattern
+	      elif .type == "tool_use" and .name == "SubagentHandback" then
+	        "\n" + ((.input.message // "") | tostring | hang("⏺ "))
+	      elif .type == "tool_use" then
+	        ((.input.description // .input.file_path // .input.command // .input.pattern
 	          // .input.url // .input.query // .input.skill // "")
-	          | tostring | gsub("\n"; " ") | .[0:160]) + ")"
-	      elif .type == "tool_result" then "\u001b[2m  ⎿  "
-	        + ((.content | if type == "array" then (map(.text? // "") | join(" ")) else tostring end)
-	          | gsub("^\\s+"; "") | split("\n")[0] | .[0:140])
-	        + "\u001b[0m"
+	          | tostring | gsub("\n"; " ") | .[0:160]) as $arg
+	        | "\n\u001b[32m⏺\u001b[0m \u001b[1m\(.name)\u001b[0m"
+	          + (if $arg == "" then "" else "(" + $arg + ")" end)
+	      elif .type == "tool_result" then
+	        (.content | result) as $out
+	        | if ($out | test("Report delivered to your caller")) then empty
+	          else "\u001b[2m  ⎿  " + ($out | gsub("^\\s+"; "") | split("\n")[0] | .[0:140]) + "\u001b[0m" end
 	      else empty end
 	    end'
 }
