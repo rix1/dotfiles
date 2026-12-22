@@ -4,3 +4,9 @@
 [[ssh-keys]]
 item = "SSH – Macs"
 vault = "Private"
+
+# Signs commits (op-ssh-sign, set in .gitconfig). Listed after the Macs key, so
+# ssh tries that one first.
+[[ssh-keys]]
+item = "Git commit signing"
+vault = "Private"

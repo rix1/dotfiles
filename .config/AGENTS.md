@@ -20,8 +20,8 @@ conf log --oneline -10
 ```
 
 `conf` expands to `git --git-dir=$HOME/.dotfiles/ --work-tree=$HOME`. Plain
-`git` in `$HOME` does nothing useful. Agents cannot sign commits (no GPG
-passphrase), so always pass `--no-gpg-sign`. `dotfiles-setup` also turns
+`git` in `$HOME` does nothing useful. Agents cannot sign commits (signing
+asks for Touch ID in 1Password), so always pass `--no-gpg-sign`. `dotfiles-setup` also turns
 signing off for every agent commit, in any repo: it puts
 `GIT_CONFIG_COUNT=1`, `GIT_CONFIG_KEY_0=commit.gpgsign` and
 `GIT_CONFIG_VALUE_0=false` in the `env` of `~/.claude/settings.json` and the
@@ -114,7 +114,7 @@ installed (cloned to `~/Development/link-router`, or fast-forwarded when that
 checkout is clean and behind, and built into `~/Applications`; it checks, but
 cannot change, the default browser), SSH through the 1Password
 agent (it checks, but cannot flip, the agent toggle, Remote Login and
-Tailscale), GPG signing through pinentry-touchid, pnpm from Homebrew,
+Tailscale), commit signing with an SSH key in 1Password, pnpm from Homebrew,
 the Claude Code hooks, and unsigned agent commits. Every step
 checks before acting, so run it whenever. A CLI tool that fish config,
 functions or aliases call belongs in the Brewfile (on `main`).

@@ -4,11 +4,6 @@
 
 tap "nikitabobko/tap"   # dotfiles-setup trusts every tap listed here (Homebrew 7)
 tap "smudge/smudge"     # nightlight
-tap "jorgelbg/tap"      # pinentry-touchid. Tapping it prints "invalid syntax in tap" and
-                        # "brew bundle failed" (its formula has no Linux URL), yet the
-                        # install works: a second conf setup is all green.
-
-# Called by fish on every start (conf.d, config.fish), so they have to be
 # installed before fish runs for the first time.
 brew "fish"
 brew "starship"
@@ -23,9 +18,6 @@ brew "ripgrep"
 brew "git-delta"     # git core.pager
 brew "neovim"        # git core.editor
 brew "tree-sitter-cli" # nvim-treesitter builds parsers with it
-brew "gnupg"         # commits are signed
-brew "pinentry-mac"
-brew "jorgelbg/tap/pinentry-touchid" # Touch ID for the GPG passphrase; dotfiles-setup points gpg-agent at it
 brew "gh"            # git credential helper for github.com
 brew "television"
 brew "uv"
@@ -44,14 +36,14 @@ brew "cloudflared"
 brew "awscli"
 brew "litecli"       # config in ~/.config/litecli
 
-cask "1password"   # SSH agent for every ssh connection (dotfiles-setup, ssh step)
+cask "1password"   # SSH agent for every ssh connection, and signs commits (op-ssh-sign)
 cask "tailscale-app" # how the Macs reach each other (ssh, the imac function); brings the tailscale CLI
 cask "rex-app"     # the terminal
 cask "aerospace"
 cask "zed"
 cask "font-ia-writer-mono"   # terminal font; fonts/build-llm-logos.py measures it
 cask "slack"
-cask "1password-cli" # op: GPG key import (README step 7), fish functions
+cask "1password-cli" # op: fish functions, scripts
 cask "raycast"       # settings sync through Raycast's own account
 cask "cleanshot"
 cask "superhuman"

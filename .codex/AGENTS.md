@@ -47,7 +47,7 @@ The same rules, worded for Claude Code, are in `~/.claude/CLAUDE.md`. Change bot
   `treehouse return <path>` before the session ends. It refuses while the worktree has uncommitted
   changes, so commit them or ask first.
   `treehouse status` lists the repo's pool.
-- **Commits:** always `git commit --no-gpg-sign` (or `git -c commit.gpgsign=false commit`). Agents have no GPG passphrase, and a signed
+- **Commits:** always `git commit --no-gpg-sign` (or `git -c commit.gpgsign=false commit`). Signing asks for Touch ID in 1Password, which an agent can't give, so a signed
   commit hangs or fails. `config.toml` also sets `commit.gpgsign=false` in the shell
   environment, but pass the flag anyway.
 - **Cleanup:** "clean up branches/worktrees" means only what this session created or worked on:

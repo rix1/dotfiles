@@ -31,11 +31,9 @@ come up along the way:
 
 - the password of your user account (`sudo`, `chsh`)
 - a GitHub login (`gh auth login`; pushing a machine branch needs it)
-- your GPG key, because commits are signed (`.gitconfig` has
-  `commit.gpgsign = true`). It is a document in 1Password,
-  "GPG commit signing key (C75D059E)"; step 7 imports it.
-- your 1Password login. The SSH key the Macs use to reach each other lives
-  only in 1Password, so you never run `ssh-keygen` on a new Mac.
+- your 1Password login. The SSH key the Macs use to reach each other, and
+  the one that signs commits ("Git commit signing"), live only in
+  1Password, so you never run `ssh-keygen` or import a key on a new Mac.
 
 ### Why the order matters
 
@@ -124,11 +122,11 @@ these steps in order, and each one checks before it acts:
 | rex          | Rex's look (theme, font, tabs, option key) where it is unset, its Tailscale node named `rix1-<branch>-rex`; reports settings changed in Rex since |
 | emoji        | clones the private `rix1/slack-emoji` to `~/Development`; the tracked `/emoji` skill links into it (needs `gh auth login`, step 7) |
 | ssh          | points `~/.ssh/config` at the 1Password agent, trusts `~/.config/ssh/authorized_keys`; checks the switches in step 8 and the Tailscale name |
-| gpg          | points gpg-agent at pinentry-touchid (Touch ID for the signing key), removes stale lock files, checks the signing key is imported (step 7) |
+| commit signing | checks that 1Password offers the "Git commit signing" key; `.gitconfig` signs with it through `op-ssh-sign` (Touch ID) |
 | pnpm         | pnpm comes from Homebrew; removes `corepack enable` shims in fnm's Nodes that would shadow it |
 | claude       | in `~/.claude/settings.json`: the dotfiles skill hooks, the status line, the subagent view, fullscreen, and the treehouse worktree hooks once treehouse is installed (step 6) |
 | claude settings | adds the permission and auto mode rules in `~/.claude/settings.shared.json` to `settings.json`, and lists rules only this Mac has (`claude-settings share` copies them over) |
-| signing      | turns commit signing off for Claude Code's and Codex's shells (agents can't answer the GPG prompt) |
+| signing      | turns commit signing off for Claude Code's and Codex's shells (agents can't answer 1Password's Touch ID prompt) |
 
 **5. Switch to fish.** Quit Terminal and open Rex, which was installed in
 step 4. You get the Starship prompt and no errors. From here on, install
@@ -158,13 +156,6 @@ is `gh`, so log in with it instead of setting up SSH keys:
 ```fish
 gh auth login
 conf sync                       # pushes a new machine branch; afterwards just run it whenever
-```
-
-Import your GPG key before your first commit:
-
-```fish
-op signin
-op document get "GPG commit signing key (C75D059E)" | gpg --import
 ```
 
 `conf sync` runs `conf setup` again. With Search installed and `gh` logged in,

@@ -21,8 +21,8 @@ The same rules, worded for Codex, are in `~/.codex/AGENTS.md`. Change both toget
   a slot leased this way: when the work is merged or abandoned, release it with
   `treehouse return <path>` before the session ends. It refuses while the worktree has uncommitted
   changes, so commit them or ask first. `treehouse status` lists the repo's pool.
-- **Commits:** always `git commit --no-gpg-sign`. Agents have no GPG passphrase, and a signed
-  commit hangs or fails. `settings.json` also sets `commit.gpgsign=false` through `env`, but pass
+- **Commits:** always `git commit --no-gpg-sign`. Signing asks for Touch ID in 1Password, which
+  an agent can't give, so a signed commit hangs or fails. `settings.json` also sets `commit.gpgsign=false` through `env`, but pass
   the flag anyway, since that env doesn't reach every shell.
 - **Cleanup:** "clean up branches/worktrees" means only what this session created or worked on:
   its worktree, its local and remote branches. List anything else that looks stale and ask.

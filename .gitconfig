@@ -1,7 +1,7 @@
 [user]
   email = rikardeide@gmail.com
   name = Rikard Eide
-  signingkey = 50980AB2C75D059E
+  signingkey = ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKpFYyQgbsTIm5xoWqp6u9Al5G+JDv9upZCo/71EJ3f5   # "Git commit signing" in 1Password
   useConfigOnly = true
 [color]
   diff = auto
@@ -25,7 +25,10 @@
 [include]
     path = ~/.config/themes.gitconfig
 [gpg]
-  program = gpg
+  format = ssh
+[gpg "ssh"]
+  program = /Applications/1Password.app/Contents/MacOS/op-ssh-sign
+  allowedSignersFile = ~/.config/git/allowed_signers
 [interactive]
     diffFilter = delta --color-only
 [delta]

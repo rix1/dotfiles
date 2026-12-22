@@ -1,0 +1,2 @@
+# Keys git trusts when it verifies a signature (git log --show-signature).
+rikardeide@gmail.com namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKpFYyQgbsTIm5xoWqp6u9Al5G+JDv9upZCo/71EJ3f5
