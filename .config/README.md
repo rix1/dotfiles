@@ -203,6 +203,11 @@ to `failed/`. launchd runs `~/.local/bin/heic-drop` whenever the folder changes
 `heic2jpg` fish function, i.e. ImageMagick with libheif. `dotfiles-setup` loads
 the job and creates the folder. Log: `~/Library/Logs/heic-drop.log`.
 
+The first drop on a new Mac stalls until macOS is allowed to let `fish` read
+the Desktop: answer the prompt on screen, or turn on `fish` under System
+Settings → Privacy & Security → Files & Folders → Desktop Folder. Until then
+the job hangs in `find` and nothing is logged.
+
 ## Fonts
 
 `~/.config/fonts/` holds a tiny OpenType font, `LLMLogos.otf`, with nine
