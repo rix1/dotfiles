@@ -4,7 +4,9 @@
 
 tap "nikitabobko/tap"   # dotfiles-setup trusts every tap listed here (Homebrew 7)
 tap "smudge/smudge"     # nightlight
-tap "jorgelbg/tap"      # pinentry-touchid
+tap "jorgelbg/tap"      # pinentry-touchid. Tapping it prints "invalid syntax in tap" and
+                        # "brew bundle failed" (its formula has no Linux URL), yet the
+                        # install works: a second conf setup is all green.
 
 # Called by fish on every start (conf.d, config.fish), so they have to be
 # installed before fish runs for the first time.
