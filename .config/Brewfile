@@ -3,6 +3,7 @@
 # you want everywhere; one-off tools stay a plain `brew install`.
 
 tap "nikitabobko/tap"   # dotfiles-setup trusts every tap listed here (Homebrew 7)
+tap "smudge/smudge"     # nightlight
 
 # Called by fish on every start (conf.d, config.fish), so they have to be
 # installed before fish runs for the first time.
@@ -27,19 +28,19 @@ brew "gh"            # git credential helper for github.com
 brew "tmux"
 brew "television"
 brew "uv"
-brew "yt-dlp"
+brew "yt-dlp"        # yt-transcript
+brew "deno"          # dserve, scripts, baton (deno task install)
+brew "ffmpeg"        # compress_video
+brew "smudge/smudge/nightlight" # nn
+brew "readwise-cli"  # rup / reader-upload
 brew "jq"            # imac-ports reads rex JSON
-brew "displayplacer" # lowres
 brew "imagemagick"   # heic2jpg
 
 # Work: Cloudflare, AWS, databases, git
 brew "wrangler"
 brew "cloudflared"
 brew "awscli"
-brew "pgcli"         # config in ~/.config/pgcli
 brew "litecli"       # config in ~/.config/litecli
-brew "git-absorb"
-brew "mkcert"
 
 cask "1password"   # SSH agent for every ssh connection (dotfiles-setup, ssh step)
 cask "tailscale-app" # how the Macs reach each other (ssh, the imac function); brings the tailscale CLI
@@ -54,4 +55,13 @@ cask "cleanshot"
 cask "superhuman"
 cask "codex"
 cask "google-chrome"
+cask "search-browser" # opens links from other apps; dotfiles-setup builds Link Router for it
+cask "spotify"
+cask "keybase"
+cask "iina"
 # Reflect is not here on purpose: it is my own build (reflect-personal), not upstream
+
+# Only on the iMac: lowres (imac branch) drops its display to a low mode for
+# remote Screen Sharing. A machine branch can't hold its own Brewfile line
+# without conflicting on every rebase, so the condition lives here.
+brew "displayplacer" if `scutil --get LocalHostName 2>/dev/null`.strip == "rix1-imac"
