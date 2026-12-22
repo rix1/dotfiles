@@ -162,7 +162,12 @@ PLUGINS=$CFG/fish/fish_plugins
 # them out of the repo. On a fresh Mac fisher isn't there yet, so the first run
 # fetches it from its repo and lets it install everything on the list,
 # fisher included.
-FISHER_URL=https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish
+# Every plugin is pinned to a commit (owner/repo@sha), so a push upstream, or a
+# takeover of the repo, reaches no shell until fish_plugins is changed here. To
+# update one: look at what changed, then put the new sha in fish_plugins.
+# `fisher install owner/repo` without @sha would add it unpinned.
+FISHER_REF=$(sed -n 's|^jorgebucaran/fisher@||p' "$CFG/fish/fish_plugins" 2>/dev/null)
+FISHER_URL=https://raw.githubusercontent.com/jorgebucaran/fisher/${FISHER_REF:-main}/functions/fisher.fish
 # Fisher 5 records what it installed in fisher_records (machine state, ignored);
 # a file listed there but gone from disk means the plugins need reinstalling.
 FISHER_RECORDS=$CFG/fish/fisher_records
