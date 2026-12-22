@@ -104,17 +104,20 @@ tells you. It is idempotent and pushes with `--force-with-lease`.
 
 `conf setup` runs `~/.local/bin/dotfiles-setup`, the per-machine
 provisioning: the Mac named `rix1-<branch>`, Homebrew present, everything in `~/.config/Brewfile` installed
-(`brew bundle`, never upgrades or removes), fish >= 4 as the login shell,
+(`brew bundle`, never upgrades or removes; afterwards any formula that links a
+library that is gone is upgraded or reinstalled), fish >= 4 as the login shell,
 the nvim config
 (`rix1/kickstart.nvim`, cloned to `~/.config/nvim`), television's
 stock channels (`tv update-channels`), fonts from
-`~/.config/fonts` into `~/Library/Fonts`, the Starship counter binary, Link Router where the Search browser is
+`~/.config/fonts` into `~/Library/Fonts`, the Starship counter binary,
+`nightlight` built from `~/.config/src`, Link Router where the Search browser is
 installed (cloned to `~/Development/link-router`, or fast-forwarded when that
 checkout is clean and behind, and built into `~/Applications`; it checks, but
 cannot change, the default browser), SSH through the 1Password
 agent (it checks, but cannot flip, the agent toggle, Remote Login and
 Tailscale), commit signing with an SSH key in 1Password, pnpm from Homebrew,
-the Claude Code hooks, and unsigned agent commits. Every step
+treehouse at a pinned, checksum-checked release, the Claude Code hooks, and
+unsigned agent commits. Every step
 checks before acting, so run it whenever. A CLI tool that fish config,
 functions or aliases call belongs in the Brewfile (on `main`).
 

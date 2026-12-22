@@ -92,7 +92,9 @@ There is no plugin manager. The git abbreviations and helpers (`gst`, `gco`,
 at commit `85d6929`, copied in unchanged: `conf.d/git.fish`, `functions/__git.*.fish`
 and the `g*.fish` helpers, under its MIT licence (`LICENSE.plugin-git`). To take
 a newer version, read the diff upstream and copy the files over. Directory
-jumping (`z`, `zi`) is zoxide from Homebrew, set up in `conf.d/zoxide.fish`.
+jumping is zoxide from Homebrew, set up in `conf.d/zoxide.fish`: `z foo` jumps
+to the best match, and `zi` picks from the directories zoxide knows in
+television (the `zoxide` channel), because zoxide's own `zi` needs fzf.
 
 ### television pickers
 
@@ -173,6 +175,24 @@ python3 ~/.config/bin/vtt2text.py --llm --info video.info.json video.en.vtt
 ```
 
 Requires `yt-dlp` and `python3` (`brew install yt-dlp`).
+
+### nightlight (`nn`)
+
+Night Shift from the command line, in about 150 lines of Objective-C:
+`~/.config/src/nightlight.m`. Night Shift has no public API, so it calls
+`CBBlueLightClient` in the private CoreBrightness framework, loaded at run
+time. `dotfiles-setup` builds it into `~/.local/bin/nightlight` with the
+Command Line Tools' clang whenever the source is newer than the binary.
+
+```fish
+nn                  # status and warmth: "off until sunset, warmth 60"
+nn on / off / toggle
+nn 50               # warmth 0-100 (same as: nn temp 50); nn temp 3500K also works
+nn schedule start   # sunset to sunrise; or: nn schedule 22:00 07:00, nn schedule stop
+```
+
+If a macOS update changes the private class, it prints that
+`CBBlueLightClient` is missing or that it cannot read the status.
 
 ## Fonts
 
