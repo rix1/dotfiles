@@ -26,7 +26,7 @@ with those; leave pre-existing changes alone unless the user asks.
 | Change | Branch |
 | --- | --- |
 | A skill in `~/.claude/skills` that the user, or you in this session, wrote | `main` |
-| Fish functions, completions, tmux, television, git, docs, `~/.local/bin/dotfiles-*` | `main` |
+| Fish functions, completions, television, git, docs, `~/.local/bin/dotfiles-*` | `main` |
 | A file `changes` tags with the machine branch (an overlay file: `starship.toml`, `config.fish`, aerospace) | the machine branch. If the edit is something the other machine wants too, ask the user how to split it. |
 | Skills installed from a marketplace or synced from claude.ai, caches, credentials, `fish_variables`, anything on the "Never commit" list in AGENTS.md | nowhere |
 
@@ -42,7 +42,7 @@ public, so never push without this confirmation unless the user said earlier
 in the session to commit without asking.
 
 Commit message: `scope: Imperative summary`, where scope is the tool
-(`skills`, `fish`, `tmux`, `zed`, `starship`, `television`, `fonts`, `docs`,
+(`skills`, `fish`, `zed`, `starship`, `television`, `fonts`, `docs`,
 `setup`). Body only when the why is not obvious. One logical change per
 commit. Pass any attribution trailers your harness requires as extra `-m`
 arguments.
@@ -68,7 +68,7 @@ then `dotfiles-sync --no-setup`, which pushes with `--force-with-lease`.
 Pass files, or a skill directory. A directory with unrelated untracked files
 in it (`.config/television/cable`) would take them all. `--no-push` commits
 only. `--setup` also runs `dotfiles-setup` afterwards; needed after changing
-`fish_plugins`, fonts or tmux plugins.
+`fish_plugins` or fonts.
 
 ## 5. Report
 

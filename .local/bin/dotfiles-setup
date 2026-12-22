@@ -16,7 +16,6 @@
 #   shell       fish >= 4 in /etc/shells and set as the login shell (sudo, chsh)
 #   fisher      fisher and the plugins in ~/.config/fish/fish_plugins installed (none of their
 #               files are tracked)
-#   tmux        tpm cloned, plugins from tmux.conf installed
 #   television  the stock channels the fish key bindings open (tv update-channels, keeps existing ones)
 #   fonts       ~/.config/fonts/*.otf installed into ~/Library/Fonts
 #   starship    llm-conversation-count built from ~/.config/src (rustc), else the Python fallback
@@ -193,22 +192,6 @@ else
   if [[ $want == "$have" && $missing == 0 ]]; then ok "in sync with fish_plugins ($(wc -l <<<"$want" | tr -d ' ') plugins)"
   else act "fisher update ($([[ $want == "$have" ]] && echo "$missing plugin files missing" || echo "fish_plugins changed"))"
     run fish -c 'fisher update' >/dev/null || fail "fisher update failed; run it in fish to see why"; fi
-fi
-
-# ---------------------------------------------------------------- tmux
-hdr "tmux plugins"
-TPM=$CFG/tmux/plugins/tpm
-if command -v tmux >/dev/null; then
-  if [[ -d $TPM ]]; then ok "tpm present"
-  else act "clone tpm"; run git clone -q https://github.com/tmux-plugins/tpm "$TPM"; fi
-  missing=0
-  for p in $(sed -n "s/^set -g @plugin 'tmux-plugins\/\([^']*\)'.*/\1/p" "$CFG/tmux/tmux.conf" 2>/dev/null); do
-    [[ $p == tpm ]] && continue
-    if [[ -d $CFG/tmux/plugins/$p ]]; then ok "$p"; else missing=1; fi
-  done
-  if (( missing )); then act "install tmux plugins listed in tmux.conf"; run "$TPM/bin/install_plugins" >/dev/null; fi
-else
-  todo "tmux not installed (brew install tmux)"
 fi
 
 # ---------------------------------------------------------------- television

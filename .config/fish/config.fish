@@ -15,10 +15,6 @@ set -gx LLM_COUNT_CLAUDE_ICON \U000F8011\U000F8021
 set -gx LLM_COUNT_CODEX_ICON \U000F8012\U000F8022
 direnv hook fish | source
 
-if status is-interactive; and test -n "$SSH_CONNECTION"; and not set -q TMUX; and not set -q LC_NO_TMUX
-    ts
-end
-
 if test -z "$SSH_AUTH_SOCK"
     set -x SSH_AUTH_SOCK (launchctl getenv SSH_AUTH_SOCK)
 end

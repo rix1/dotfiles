@@ -15,8 +15,7 @@ that keep each machine in sync and provisioned.
 - [Claude Code](https://claude.com/claude-code) skills in `~/.claude/skills`, among them `dotfiles` (commits to this repo), `grill-me` (stress-test a plan), `under-construction` (pick up Slack messages I flagged to build) and `company-governance` (research a company's board and cap table)
 - git with [delta](https://github.com/dandavison/delta), neovim, and the CLI tools the above relies on, all in one [Brewfile](../.config/Brewfile)
 
-The terminal is [Rex](https://www.superlogical.com/rex/docs/installation). tmux config and its pickers are still here, but no
-longer the daily driver.
+The terminal is [Rex](https://www.superlogical.com/rex/docs/installation).
 
 ## Setting up a new Mac
 
@@ -117,7 +116,6 @@ these steps in order, and each one checks before it acts:
 | brewfile     | `brew bundle install` for anything in `~/.config/Brewfile` that is missing   |
 | login shell  | adds fish to `/etc/shells` (sudo), then `chsh -s` (asks for your password)   |
 | fisher       | fetches fisher if it is missing, then `fisher update` installs the plugins in `fish_plugins` (their files are not tracked) |
-| tmux         | clones tpm, installs the plugins from `tmux.conf`                            |
 | television   | downloads the stock channels the key bindings open                           |
 | fonts        | copies `~/.config/fonts/*.otf` to `~/Library/Fonts`                          |
 | starship     | builds the conversation counter with `rustc`, or links the Python fallback   |
@@ -247,12 +245,11 @@ $HOME
 │      ├── ssh/authorized_keys      # public keys every Mac trusts
 │      ├── starship.toml
 │      ├── television/
-│      ├── tmux/
 │      └── zed/
 ├── .dotfiles/            # Bare repo - you shouldn't change anything here
 ├── .gitconfig .gitignore .editorconfig
 ├── .github/README.md     # This file
-└── .local/bin/           # dotfiles-sync, dotfiles-setup, repo-status, tmux-picker, ...
+└── .local/bin/           # dotfiles-sync, dotfiles-setup, repo-status, ...
 ```
 
 ## Fonts

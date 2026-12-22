@@ -10,22 +10,19 @@ tap "smudge/smudge"     # nightlight
 brew "fish"
 brew "starship"
 brew "direnv"
-brew "fzf"
 brew "fnm"
 
-# Fish functions and aliases, git, tmux pickers, dotfiles scripts
+# Fish functions and aliases, git, television pickers, dotfiles scripts
 brew "bat"
 brew "eza"
 brew "fd"
 brew "ripgrep"
 brew "git-delta"     # git core.pager
-brew "glow"          # markdown in the terminal
 brew "neovim"        # git core.editor
 brew "tree-sitter-cli" # nvim-treesitter builds parsers with it
 brew "gnupg"         # commits are signed
 brew "pinentry-mac"
 brew "gh"            # git credential helper for github.com
-brew "tmux"
 brew "television"
 brew "uv"
 brew "yt-dlp"        # yt-transcript

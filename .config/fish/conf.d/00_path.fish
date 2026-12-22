@@ -5,5 +5,5 @@ if test -x /opt/homebrew/bin/brew
     /opt/homebrew/bin/brew shellenv fish | source
 end
 
-# dotfiles-sync, dotfiles-setup, tmux-picker, and curl-installed tools (claude, uv)
+# dotfiles-sync, dotfiles-setup, and curl-installed tools (claude, uv)
 fish_add_path --global $HOME/.local/bin

@@ -268,7 +268,6 @@ fallback_channel = "files"
 "ssh-hosts" = ["ssh"]
 "man-pages" = ["man"]
 "procs" = ["kill", "lsof -p"]
-"tmux-sessions" = ["tmux attach", "tmux kill-session"]
 "docker-images" = ["docker run"]
 
 

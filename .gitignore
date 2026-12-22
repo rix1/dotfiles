@@ -101,8 +101,6 @@ scripts/k8s-shell-custom.sh
 .config/zed/settings.json
 .config/zed/settings_backup.json
 .config/zed/prompts/
-.config/tmux/plugins/
-.config/tmux/resurrect/
 .config/fish/functions/notify.fish
 .config/fish/functions/widget.fish
 .config/fish/functions/r3-sync.fish
