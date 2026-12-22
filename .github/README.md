@@ -111,7 +111,7 @@ these steps in order, and each one checks before it acts:
 | ------------ | ---------------------------------------------------------------------------- |
 | hostname     | names the Mac `rix1-<branch>` (sudo), before anything is installed        |
 | homebrew     | stops here if `brew` is missing                                              |
-| brewfile     | `brew bundle install` for anything in `~/.config/Brewfile` that is missing; apps installed by hand are adopted |
+| brewfile     | `brew bundle install` for anything in `~/.config/Brewfile` that is missing; apps installed by hand are adopted. Then any formula that links a library that is gone (a newer dependency came with something else) is upgraded or reinstalled |
 | login shell  | adds fish to `/etc/shells` (sudo), then `chsh -s` (asks for your password)   |
 | television   | downloads the stock channels the key bindings open                           |
 | fonts        | copies `~/.config/fonts/*.otf` to `~/Library/Fonts`                          |

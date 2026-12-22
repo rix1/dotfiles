@@ -12,7 +12,8 @@
 #   hostname    ComputerName, LocalHostName and HostName are rix1-<machine branch> (sudo);
 #               runs first, because Tailscale and Rex take the name the first time they start
 #   homebrew    present (stops here if not: install it first, see ~/.github/README.md)
-#   brewfile    everything in ~/.config/Brewfile installed (never upgrades or removes)
+#   brewfile    everything in ~/.config/Brewfile installed (never upgrades or removes), then
+#               formulae that link a missing library are upgraded or reinstalled
 #   shell       fish >= 4 in /etc/shells and set as the login shell (sudo, chsh)
 #   television  the stock channels the fish key bindings open (tv update-channels, keeps existing ones)
 #   fonts       ~/.config/fonts/*.otf installed into ~/Library/Fonts
@@ -130,6 +131,25 @@ else
   # of stopping the bundle with "there is already an App".
   run env HOMEBREW_CASK_OPTS="${HOMEBREW_CASK_OPTS:+$HOMEBREW_CASK_OPTS }--adopt" \
     brew bundle install --no-upgrade --file="$BREWFILE"
+fi
+
+# A formula the Brewfile adds can bring a newer shared library with it (ffmpeg
+# brought x265 4.4) while an installed formula still links the old one, which
+# is then gone: libheif lost x265 and ImageMagick its HEIC support. --no-upgrade
+# keeps brew bundle from rebuilding those dependents, so find every formula
+# that links a missing library and upgrade it, or reinstall it when current.
+# Only missing libraries count; "undeclared dependencies" are harmless.
+if command -v brew >/dev/null; then
+  broken=$(HOMEBREW_NO_COLOR=1 brew linkage --test 2>/dev/null \
+    | awk '/^==> Checking .* linkage$/ {f=$3} /^(Missing libraries|Broken dependencies):/ {print f}' | sort -u)
+  if [[ -z $broken ]]; then ok "no formula links a missing library"
+  else
+    outdated=$(HOMEBREW_NO_AUTO_UPDATE=1 brew outdated --formula --quiet 2>/dev/null)
+    for f in $broken; do
+      if grep -qx "$f" <<<"$outdated"; then act "brew upgrade $f: it links a library that is gone"; run brew upgrade -q "$f"
+      else act "brew reinstall $f: it links a library that is gone"; run brew reinstall -q "$f"; fi
+    done
+  fi
 fi
 
 # ---------------------------------------------------------------- shell
