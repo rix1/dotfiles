@@ -42,7 +42,7 @@ come up along the way:
    They are all in [`~/.config/Brewfile`](../.config/Brewfile), which
    `dotfiles-setup` installs before it makes fish the login shell.
 2. **Be in fish before running any `curl | sh` installer.** The installers for
-   Claude Code, treehouse and rustup look at the shell you run them
+   Claude Code and rustup look at the shell you run them
    from and add their PATH lines and completions to *its* config. Run them from
    zsh and they edit `~/.zshrc`, which you never use. Homebrew packages don't
    care: their fish completions go to
@@ -124,6 +124,7 @@ these steps in order, and each one checks before it acts:
 | ssh          | points `~/.ssh/config` at the 1Password agent, trusts `~/.config/ssh/authorized_keys`; checks the switches in step 8 and the Tailscale name |
 | commit signing | checks that 1Password offers the "Git commit signing" key; `.gitconfig` signs with it through `op-ssh-sign` (Touch ID) |
 | pnpm         | pnpm comes from Homebrew; removes `corepack enable` shims in fnm's Nodes that would shadow it |
+| treehouse    | installs the pinned treehouse release into `~/.local/bin`, refusing a download that doesn't match the pinned checksum |
 | claude       | in `~/.claude/settings.json`: the dotfiles skill hooks, the status line, the subagent view, fullscreen, and the treehouse worktree hooks once treehouse is installed (step 6) |
 | claude settings | adds the permission and auto mode rules in `~/.claude/settings.shared.json` to `settings.json`, and lists rules only this Mac has (`claude-settings share` copies them over) |
 | signing      | turns commit signing off for Claude Code's and Codex's shells (agents can't answer 1Password's Touch ID prompt) |
@@ -137,18 +138,18 @@ ones you need:
 
 ```fish
 curl -fsSL https://claude.ai/install.sh | bash                       # Claude Code
-curl -fsSL https://kunchenguid.github.io/treehouse/install.sh | sh   # treehouse, the worktree pool
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh       # rustc, for the Starship counter
 ```
 
-[treehouse](https://github.com/kunchenguid/treehouse) is not in Homebrew. It
-keeps a pool of worktrees per repo under `~/.treehouse`; the `claude-worktree`
-hooks make Claude Code take its worktrees from that pool, and the `treehouse`
-and `worktrees` television channels list them. It updates itself
-(`treehouse update`).
+[treehouse](https://github.com/kunchenguid/treehouse) keeps a pool of
+worktrees per repo under `~/.treehouse`; the `claude-worktree` hooks make
+Claude Code take its worktrees from that pool, and the `treehouse` and
+`worktrees` television channels list them. It is not in Homebrew, and
+`conf setup` already installed it: a pinned release, checked against a
+checksum, that doesn't update itself. To take a newer one, read its changelog
+and change `TH_VERSION` and `TH_SHA256` in `dotfiles-setup`.
 
-Then run `conf setup` again: it now has `rustc` to build the counter binary
-and treehouse to register the worktree hooks.
+Then run `conf setup` again: it now has `rustc` to build the counter binary.
 
 **7. Accounts, then the first sync.** The git credential helper for github.com
 is `gh`, so log in with it instead of setting up SSH keys:

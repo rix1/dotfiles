@@ -30,10 +30,11 @@
 #               and its node renamed to this machine's name
 #   commit signing  1Password offers the SSH key that signs commits (checked)
 #   pnpm        from Homebrew; corepack shims in fnm Nodes that would shadow it removed
+#   treehouse   the pinned release (TH_VERSION, checksum-checked) in ~/.local/bin
 #   claude      dotfiles skill hooks (UserPromptSubmit, Stop), the claude-statusline status line, the claude-agent-view
 #               SubagentStart hook registered in ~/.claude/settings.json
 #               the claude-worktree hooks (WorktreeCreate, WorktreeRemove, SessionEnd) where treehouse is
-#               installed (it is not in Homebrew; the step prints its installer), so Claude Code's
+#               installed (the treehouse step), so Claude Code's
 #               worktrees come from the treehouse pool
 #               and tui set to fullscreen; the rules in ~/.claude/settings.shared.json added
 #               (claude-settings merge), and rules only this machine has reported
@@ -429,6 +430,38 @@ if (( ${#shims[@]} )); then
 elif command -v pnpm >/dev/null; then ok "pnpm $(pnpm --version 2>/dev/null) from $(dirname "$(command -v pnpm)")"
 else todo "pnpm not installed (in the Brewfile)"; fi
 
+# ---------------------------------------------------------------- treehouse
+# The worktree pool behind the claude-worktree hooks. It is not in Homebrew and
+# its installer always takes the latest release, so the version is pinned here:
+# the release archive must match TH_SHA256, recorded from the release when it
+# was pinned, so a replaced download is refused. It doesn't update itself (only
+# `treehouse update` does), and conf.d/treehouse.fish turns off its check for
+# new releases. To move to a new version: read its CHANGELOG, then change
+# TH_VERSION and TH_SHA256 (the darwin-arm64 line of the release's checksums.txt).
+hdr "treehouse"
+TH_VERSION=v3.1.8
+TH_SHA256=007c55c26e0bd8b672b1a917465f06c3f89d93a66cd171364ffb65743d268601
+TH_BIN=$H/.local/bin/treehouse
+th_have=$([[ -x $TH_BIN ]] && TREEHOUSE_NO_UPDATE_CHECK=1 "$TH_BIN" --version 2>/dev/null)
+if [[ $th_have == "$TH_VERSION" ]]; then ok "treehouse $TH_VERSION"
+elif [[ $(uname -m) != arm64 ]]; then todo "treehouse: only the darwin-arm64 build is pinned; install it by hand"
+else
+  act "install treehouse $TH_VERSION${th_have:+ (have $th_have)}"
+  if (( ! DRY )); then
+    th_tmp=$(mktemp -d)
+    th_tgz=$th_tmp/treehouse.tar.gz
+    if ! curl -fsSL -o "$th_tgz" "https://github.com/kunchenguid/treehouse/releases/download/$TH_VERSION/treehouse-${TH_VERSION}-darwin-arm64.tar.gz"; then
+      fail "treehouse download failed"
+    elif [[ $(shasum -a 256 "$th_tgz" | cut -d' ' -f1) != "$TH_SHA256" ]]; then
+      fail "treehouse $TH_VERSION does not match the pinned checksum; not installed"
+    else
+      tar -xzf "$th_tgz" -C "$th_tmp" treehouse && mkdir -p "$H/.local/bin" \
+        && install -m 755 "$th_tmp/treehouse" "$TH_BIN" || fail "could not install treehouse"
+    fi
+    rm -rf "$th_tmp"
+  fi
+fi
+
 # ---------------------------------------------------------------- claude code hooks
 hdr "claude code hooks"
 SETTINGS=$H/.claude/settings.json
@@ -477,8 +510,7 @@ else
   # `git worktree add`, so without treehouse it would leave no way to make one.
   if [[ ! -x $H/.local/bin/claude-worktree ]]; then skip "no ~/.local/bin/claude-worktree"
   elif ! command -v treehouse >/dev/null && [[ ! -x $H/.local/bin/treehouse ]]; then
-    todo "treehouse not installed, so Claude Code keeps its worktrees in .claude/worktrees"
-    todo "install it from fish: curl -fsSL https://kunchenguid.github.io/treehouse/install.sh | sh, then rerun"
+    todo "treehouse not installed (the treehouse step above), so Claude Code keeps its worktrees in .claude/worktrees"
   else
     for spec in WorktreeCreate:create:300 WorktreeRemove:remove:120 SessionEnd:sweep:60; do
       IFS=: read -r ev sub secs <<<"$spec"
