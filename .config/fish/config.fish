@@ -9,15 +9,11 @@ source $HOME/.config/fish/aliases.fish
 starship init fish | source
 
 # Starship LLM conversation counter icons: private-use glyphs from the
-# "LLM Logos" font (~/.config/fonts, mapped in Ghostty via font-codepoint-map).
+# "LLM Logos" font (~/.config/fonts; the terminal finds it through macOS font fallback).
 # Two glyphs per logo = a two-cell, 2x-size icon. Single-cell: \U000F8001 / \U000F8002.
 set -gx LLM_COUNT_CLAUDE_ICON \U000F8011\U000F8021
 set -gx LLM_COUNT_CODEX_ICON \U000F8012\U000F8022
 direnv hook fish | source
-
-if test "$TERM" = "xterm-ghostty"
-    set -gx TERM xterm-256color
-end
 
 if status is-interactive; and test -n "$SSH_CONNECTION"; and not set -q TMUX; and not set -q LC_NO_TMUX
     ts

@@ -22,8 +22,6 @@
 	autoSetupRemote = true
 [pull]
   rebase = true
-[includeIf "gitdir:~/Development/otovo/"]
-    path = ~/Development/otovo/.gitconfig
 [include]
     path = ~/.config/themes.gitconfig
 [gpg]
