@@ -1,4 +1,3 @@
-function nn --wraps=nightlight --description 'alias nn nightlight'
-  nightlight $argv
-        
+function nn --wraps=nightlight --description 'Night Shift: nightlight'
+    nightlight $argv
 end
