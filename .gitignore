@@ -106,3 +106,7 @@ Desktop.ini
 *.swp
 *.swo
 *~
+
+# launchd: only our own jobs (com.rix1.*); the rest is installed by apps
+Library/LaunchAgents/*
+!Library/LaunchAgents/com.rix1.*.plist
