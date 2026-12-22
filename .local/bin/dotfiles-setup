@@ -17,6 +17,7 @@
 #   television  the stock channels the fish key bindings open (tv update-channels, keeps existing ones)
 #   fonts       ~/.config/fonts/*.otf installed into ~/Library/Fonts
 #   starship    llm-conversation-count built from ~/.config/src (rustc), else the Python fallback
+#   nightlight  ~/.local/bin/nightlight built from ~/.config/src/nightlight.m (clang)
 #   neovim      ~/.config/nvim cloned from rix1/kickstart.nvim, or fast-forwarded when clean
 #   link router where the Search browser is installed: Link Router cloned to ~/Development, or
 #               fast-forwarded when the checkout is clean and behind, and built into
@@ -182,6 +183,20 @@ if [[ -x $BIN && ! -L $BIN && $BIN -nt $SRC ]]; then ok "binary newer than sourc
 elif command -v rustc >/dev/null; then act "build with rustc -O"; run rustc -O "$SRC" -o "$BIN" 2>/dev/null
 elif [[ -x $BIN ]]; then skip "no rustc; keeping the existing $(basename "$(readlink "$BIN" || echo binary)")"
 else act "no rustc: link the Python fallback"; run ln -sf llm-conversation-count.py "$BIN"; fi
+
+# ---------------------------------------------------------------- nightlight
+# Night Shift from the command line (nn). Our own few lines of Objective-C in
+# ~/.config/src, built with the Command Line Tools' clang, instead of a
+# third-party Homebrew tap.
+hdr "nightlight"
+NL_BIN=$H/.local/bin/nightlight
+NL_SRC=$CFG/src/nightlight.m
+if [[ -x $NL_BIN && $NL_BIN -nt $NL_SRC ]]; then ok "binary newer than source"
+elif command -v clang >/dev/null; then
+  act "build ~/.local/bin/nightlight with clang"
+  (( DRY )) || { mkdir -p "$H/.local/bin" && clang -fobjc-arc -O2 -framework Foundation -o "$NL_BIN" "$NL_SRC" 2>/dev/null; } \
+    || fail "build failed; run: clang -fobjc-arc -framework Foundation -o ~/.local/bin/nightlight ~/.config/src/nightlight.m"
+else todo "no clang: install the Command Line Tools (xcode-select --install)"; fi
 
 # ---------------------------------------------------------------- neovim
 # The nvim config is its own repo (a kickstart.nvim fork), checked out where

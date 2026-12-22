@@ -65,6 +65,8 @@ scripts/k8s-shell-custom.sh
 .config/gh/hosts.yml
 # fish runtime state — tracked only on machine branches, never on main
 .config/fish/fish_variables
+# built by dotfiles-setup from .config/src
+.local/bin/nightlight
 .config/pgcli/
 .config/1Password/*
 !.config/1Password/ssh/

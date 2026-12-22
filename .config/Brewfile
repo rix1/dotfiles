@@ -3,7 +3,6 @@
 # you want everywhere; one-off tools stay a plain `brew install`.
 
 tap "nikitabobko/tap"   # dotfiles-setup trusts every tap listed here (Homebrew 7)
-tap "smudge/smudge"     # nightlight
 # installed before fish runs for the first time.
 brew "fish"
 brew "starship"
@@ -26,7 +25,6 @@ brew "pnpm"          # reads packageManager and runs the version a repo pins
 brew "yt-dlp"        # yt-transcript
 brew "deno"          # dserve, scripts, baton (deno task install)
 brew "ffmpeg"        # compress_video
-brew "smudge/smudge/nightlight" # nn
 brew "readwise-cli"  # rup / reader-upload
 brew "jq"            # imac-ports reads rex JSON
 brew "imagemagick"   # heic2jpg
