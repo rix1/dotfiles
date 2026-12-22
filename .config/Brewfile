@@ -48,7 +48,7 @@ cask "raycast"       # settings sync through Raycast's own account
 cask "cleanshot"
 cask "superhuman"
 cask "codex"         # the CLI
-cask "codex-app"     # the desktop app
+cask "chatgpt"       # the desktop app, Codex included (was codex-app)
 cask "claude"        # the desktop app; Claude Code comes from its own installer (README step 6)
 cask "google-chrome"
 cask "search-browser" # opens links from other apps; dotfiles-setup builds Link Router for it
