@@ -1,0 +1,19 @@
+[metadata]
+name = "zoxide"
+description = "Directories zoxide knows, most used first (zi)"
+requirements = ["zoxide"]
+
+[source]
+command = "zoxide query --list"
+no_sort = true
+
+[preview]
+command = "eza -la --color=always --group-directories-first '{}'"
+
+[keybindings]
+ctrl-y = "actions:copy"
+
+[actions.copy]
+description = "Copy the directory's path"
+command = "printf %s '{}' | pbcopy"
+mode = "execute"

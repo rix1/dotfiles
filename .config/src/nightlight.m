@@ -34,7 +34,8 @@ typedef struct {
 
 static void usage(FILE *out) {
     fputs("usage: nightlight [command]\n"
-          "  status               whether Night Shift is on (also with no command)\n"
+          "  (no command)         status and warmth\n"
+          "  status               whether Night Shift is on\n"
           "  on | off | toggle    switch it until the next scheduled change\n"
           "  temp                 show the warmth, 0-100\n"
           "  temp <0-100|3500K-6000K>, or just <0-100>\n"
@@ -95,10 +96,13 @@ int main(int argc, const char *argv[]) {
         if (![client getBlueLightStatus:&st]) return die(@"cannot read the Night Shift status");
         if (!st.available) return die(@"Night Shift is not available on this Mac");
 
-        NSString *cmd = argc > 1 ? @(argv[1]) : @"status";
+        NSString *cmd = argc > 1 ? @(argv[1]) : @"";
         float strength;
 
-        if ([cmd isEqualToString:@"status"]) {
+        if (argc == 1) {
+            if (![client getStrength:&strength]) return die(@"cannot read the warmth");
+            printf("%s, warmth %d\n", statusLine(st).UTF8String, (int)lroundf(strength * 100));
+        } else if ([cmd isEqualToString:@"status"]) {
             puts(statusLine(st).UTF8String);
         } else if ([cmd isEqualToString:@"on"] || [cmd isEqualToString:@"off"] || [cmd isEqualToString:@"toggle"]) {
             BOOL want = [cmd isEqualToString:@"toggle"] ? !st.enabled : [cmd isEqualToString:@"on"];
