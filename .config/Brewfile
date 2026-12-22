@@ -27,6 +27,7 @@ brew "deno"          # dserve, scripts, baton (deno task install)
 brew "ffmpeg"        # compress_video
 brew "readwise-cli"  # rup / reader-upload
 brew "jq"            # imac-ports reads rex JSON
+brew "cmake"          # reflect-personal build: llama.cpp for local embeddings
 brew "imagemagick"   # heic2jpg
 
 # Work: Cloudflare, AWS, databases, git
