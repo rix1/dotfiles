@@ -29,6 +29,8 @@
 #   ssh         ~/.ssh/config uses the 1Password agent, ~/.config/ssh/authorized_keys trusted;
 #               checks (does not change) the agent toggle and Remote Login; Tailscale connected,
 #               and its node renamed to this machine's name
+#   gpg         gpg-agent asks through pinentry-touchid; the signing key imported (checked)
+#   pnpm        from Homebrew; corepack shims in fnm Nodes that would shadow it removed
 #   claude      dotfiles skill hooks (UserPromptSubmit, Stop), the claude-statusline status line, the claude-agent-view
 #               SubagentStart hook registered in ~/.claude/settings.json
 #               the claude-worktree hooks (WorktreeCreate, WorktreeRemove, SessionEnd) where treehouse is
@@ -124,7 +126,10 @@ else
   HOMEBREW_NO_AUTO_UPDATE=1 brew bundle check --no-upgrade --verbose --file="$BREWFILE" 2>&1 \
     | sed -n 's/^→ \(.*\) needs to be installed.*/\1/p' | while read -r l; do skip "missing: $l"; done
   act "brew bundle install --file ~/.config/Brewfile"
-  run brew bundle install --no-upgrade --file="$BREWFILE"
+  # --adopt: an app installed by hand (from its website) is taken over instead
+  # of stopping the bundle with "there is already an App".
+  run env HOMEBREW_CASK_OPTS="${HOMEBREW_CASK_OPTS:+$HOMEBREW_CASK_OPTS }--adopt" \
+    brew bundle install --no-upgrade --file="$BREWFILE"
 fi
 
 # ---------------------------------------------------------------- shell
@@ -425,6 +430,67 @@ elif "$TS" status >/dev/null 2>&1; then
     fi
   fi
 else todo "Tailscale is installed but not connected: open it and log in"; fi
+
+# ---------------------------------------------------------------- gpg
+# Commits are signed with GPG (user.signingkey in .gitconfig). gpg-agent asks
+# for the passphrase through pinentry-touchid: Touch ID unlocks it from the
+# keychain, and pinentry-mac asks the first time. ~/.gnupg is not tracked, so
+# the pinentry line is written here; other lines in gpg-agent.conf are kept.
+hdr "gpg"
+PT=/opt/homebrew/opt/pinentry-touchid/bin/pinentry-touchid
+AGENT_CONF=$H/.gnupg/gpg-agent.conf
+if ! command -v gpg >/dev/null; then
+  todo "gpg not installed (gnupg, in the Brewfile)"
+elif [[ ! -x $PT ]]; then
+  todo "pinentry-touchid not installed (in the Brewfile)"
+else
+  reload=0
+  if grep -qxF "pinentry-program $PT" "$AGENT_CONF" 2>/dev/null; then ok "gpg-agent uses pinentry-touchid"
+  elif grep -q '^pinentry-program' "$AGENT_CONF" 2>/dev/null; then
+    act "point gpg-agent at pinentry-touchid (was: $(sed -n 's/^pinentry-program //p' "$AGENT_CONF"))"
+    run sed -i '' "s|^pinentry-program .*|pinentry-program $PT|" "$AGENT_CONF"; reload=1
+  else
+    act "add pinentry-touchid to ~/.gnupg/gpg-agent.conf"
+    (( DRY )) || { mkdir -p "$H/.gnupg" && chmod 700 "$H/.gnupg" && echo "pinentry-program $PT" >> "$AGENT_CONF"; }
+    reload=1
+  fi
+  (( reload )) && run gpg-connect-agent reloadagent /bye >/dev/null 2>&1
+  # gpg only breaks a stale lock that names this host, so locks left by a crash
+  # before the Mac was renamed block it for good ("waiting for lock", signing
+  # hangs). Remove those whose process is gone.
+  stale=()
+  while IFS= read -r f; do
+    pid=$(head -n1 "$f" 2>/dev/null | tr -dc '0-9')   # line 2 is the host name
+    [[ -n $pid ]] && ! kill -0 "$pid" 2>/dev/null && stale+=("$f")
+  done < <(find "$H/.gnupg" \( -name '*.lock' -o -name '.#lk*' \) -type f 2>/dev/null)
+  if (( ${#stale[@]} )); then
+    act "remove ${#stale[@]} stale gpg lock files (their processes are gone)"
+    run rm -f "${stale[@]}"; run gpgconf --kill keyboxd gpg-agent
+  else ok "no stale gpg locks"; fi
+  # pinentry-touchid keeps the passphrase in the keychain itself; pinentry-mac's
+  # own "Save in Keychain" box would store a second copy.
+  if [[ $(defaults read org.gpgtools.common DisableKeychain 2>/dev/null) == 1 ]]; then ok "pinentry-mac's own keychain option off"
+  else act "turn off pinentry-mac's own keychain option"; run defaults write org.gpgtools.common DisableKeychain -bool true; fi
+  key=$(git config --global user.signingkey || true)
+  if [[ -z $key ]]; then skip "no user.signingkey in git config"
+  elif gpg --batch --list-secret-keys "$key" >/dev/null 2>&1; then ok "signing key $key imported"
+  else todo "signing key $key not imported: op document get \"GPG commit signing key (C75D059E)\" | gpg --import"; fi
+fi
+
+# ---------------------------------------------------------------- pnpm
+# pnpm comes from Homebrew. A `corepack enable` in an fnm Node puts its own
+# pnpm shim first on PATH, so those shims are removed.
+hdr "pnpm"
+shims=()
+for v in "$H"/.local/share/fnm/node-versions/*/installation/bin; do
+  [[ $(readlink "$v/pnpm" 2>/dev/null) == *corepack* ]] && shims+=("$v")
+done
+if (( ${#shims[@]} )); then
+  for v in "${shims[@]}"; do
+    n=${v%/installation/bin}; act "corepack disable pnpm in fnm's Node ${n##*/}"; run "$v/node" "$v/corepack" disable --install-directory "$v" pnpm
+  done
+elif command -v pnpm >/dev/null; then ok "pnpm $(pnpm --version 2>/dev/null) from $(dirname "$(command -v pnpm)")"
+else todo "pnpm not installed (in the Brewfile)"; fi
 
 # ---------------------------------------------------------------- claude code hooks
 hdr "claude code hooks"

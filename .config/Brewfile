@@ -4,6 +4,7 @@
 
 tap "nikitabobko/tap"   # dotfiles-setup trusts every tap listed here (Homebrew 7)
 tap "smudge/smudge"     # nightlight
+tap "jorgelbg/tap"      # pinentry-touchid
 
 # Called by fish on every start (conf.d, config.fish), so they have to be
 # installed before fish runs for the first time.
@@ -22,9 +23,11 @@ brew "neovim"        # git core.editor
 brew "tree-sitter-cli" # nvim-treesitter builds parsers with it
 brew "gnupg"         # commits are signed
 brew "pinentry-mac"
+brew "jorgelbg/tap/pinentry-touchid" # Touch ID for the GPG passphrase; dotfiles-setup points gpg-agent at it
 brew "gh"            # git credential helper for github.com
 brew "television"
 brew "uv"
+brew "pnpm"          # reads packageManager and runs the version a repo pins
 brew "yt-dlp"        # yt-transcript
 brew "deno"          # dserve, scripts, baton (deno task install)
 brew "ffmpeg"        # compress_video
@@ -50,7 +53,9 @@ cask "1password-cli" # op: GPG key import (README step 7), fish functions
 cask "raycast"       # settings sync through Raycast's own account
 cask "cleanshot"
 cask "superhuman"
-cask "codex"
+cask "codex"         # the CLI
+cask "codex-app"     # the desktop app
+cask "claude"        # the desktop app; Claude Code comes from its own installer (README step 6)
 cask "google-chrome"
 cask "search-browser" # opens links from other apps; dotfiles-setup builds Link Router for it
 cask "spotify"

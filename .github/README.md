@@ -113,7 +113,7 @@ these steps in order, and each one checks before it acts:
 | ------------ | ---------------------------------------------------------------------------- |
 | hostname     | names the Mac `rix1-<branch>` (sudo), before anything is installed        |
 | homebrew     | stops here if `brew` is missing                                              |
-| brewfile     | `brew bundle install` for anything in `~/.config/Brewfile` that is missing   |
+| brewfile     | `brew bundle install` for anything in `~/.config/Brewfile` that is missing; apps installed by hand are adopted |
 | login shell  | adds fish to `/etc/shells` (sudo), then `chsh -s` (asks for your password)   |
 | fisher       | fetches fisher if it is missing, then `fisher update` installs the plugins in `fish_plugins` (their files are not tracked) |
 | television   | downloads the stock channels the key bindings open                           |
@@ -124,6 +124,8 @@ these steps in order, and each one checks before it acts:
 | rex          | Rex's look (theme, font, tabs, option key) where it is unset, its Tailscale node named `rix1-<branch>-rex`; reports settings changed in Rex since |
 | emoji        | clones the private `rix1/slack-emoji` to `~/Development`; the tracked `/emoji` skill links into it (needs `gh auth login`, step 7) |
 | ssh          | points `~/.ssh/config` at the 1Password agent, trusts `~/.config/ssh/authorized_keys`; checks the switches in step 8 and the Tailscale name |
+| gpg          | points gpg-agent at pinentry-touchid (Touch ID for the signing key), removes stale lock files, checks the signing key is imported (step 7) |
+| pnpm         | pnpm comes from Homebrew; removes `corepack enable` shims in fnm's Nodes that would shadow it |
 | claude       | in `~/.claude/settings.json`: the dotfiles skill hooks, the status line, the subagent view, fullscreen, and the treehouse worktree hooks once treehouse is installed (step 6) |
 | claude settings | adds the permission and auto mode rules in `~/.claude/settings.shared.json` to `settings.json`, and lists rules only this Mac has (`claude-settings share` copies them over) |
 | signing      | turns commit signing off for Claude Code's and Codex's shells (agents can't answer the GPG prompt) |

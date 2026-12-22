@@ -114,7 +114,8 @@ installed (cloned to `~/Development/link-router`, or fast-forwarded when that
 checkout is clean and behind, and built into `~/Applications`; it checks, but
 cannot change, the default browser), SSH through the 1Password
 agent (it checks, but cannot flip, the agent toggle, Remote Login and
-Tailscale), the Claude Code hooks, and unsigned agent commits. Every step
+Tailscale), GPG signing through pinentry-touchid, pnpm from Homebrew,
+the Claude Code hooks, and unsigned agent commits. Every step
 checks before acting, so run it whenever. A CLI tool that fish config,
 functions or aliases call belongs in the Brewfile (on `main`).
 
