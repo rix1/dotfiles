@@ -14,8 +14,6 @@
 #   homebrew    present (stops here if not: install it first, see ~/.github/README.md)
 #   brewfile    everything in ~/.config/Brewfile installed (never upgrades or removes)
 #   shell       fish >= 4 in /etc/shells and set as the login shell (sudo, chsh)
-#   fisher      fisher and the plugins in ~/.config/fish/fish_plugins installed (none of their
-#               files are tracked)
 #   television  the stock channels the fish key bindings open (tv update-channels, keeps existing ones)
 #   fonts       ~/.config/fonts/*.otf installed into ~/Library/Fonts
 #   starship    llm-conversation-count built from ~/.config/src (rustc), else the Python fallback
@@ -152,56 +150,6 @@ else
   elif [[ -t 0 ]] && grep -qxF "$FISH" /etc/shells; then
     act "chsh -s $FISH (asks for your password)"; run chsh -s "$FISH" && newshell=1
   else todo "login shell is ${login:-unknown}; run in a terminal: chsh -s $FISH"; fi
-fi
-
-# ---------------------------------------------------------------- fisher
-hdr "fisher plugins"
-PLUGINS=$CFG/fish/fish_plugins
-# Only the list (fish_plugins) is tracked. Fisher writes the plugin files, and
-# itself, into functions/, conf.d/ and completions/, and ~/.gitignore keeps
-# them out of the repo. On a fresh Mac fisher isn't there yet, so the first run
-# fetches it from its repo and lets it install everything on the list,
-# fisher included.
-# Every plugin is pinned to a commit (owner/repo@sha), so a push upstream, or a
-# takeover of the repo, reaches no shell until fish_plugins is changed here. To
-# update one: look at what changed, then put the new sha in fish_plugins.
-# `fisher install owner/repo` without @sha would add it unpinned.
-FISHER_REF=$(sed -n 's|^jorgebucaran/fisher@||p' "$CFG/fish/fish_plugins" 2>/dev/null)
-FISHER_URL=https://raw.githubusercontent.com/jorgebucaran/fisher/${FISHER_REF:-main}/functions/fisher.fish
-# Fisher 5 records what it installed in fisher_records (machine state, ignored);
-# a file listed there but gone from disk means the plugins need reinstalling.
-FISHER_RECORDS=$CFG/fish/fisher_records
-fisher_missing() {
-  local n=0 f
-  [[ -f $FISHER_RECORDS ]] || { echo 0; return; }
-  for f in $(grep -oE 'file=[^ ]+' "$FISHER_RECORDS" | cut -d= -f2-); do
-    f=${f/#\~/$H}; [[ -e $f ]] || n=$((n + 1))
-  done
-  echo $n
-}
-restored=0
-if [[ ! -f $PLUGINS ]] && git --git-dir="$H/.dotfiles" cat-file -e HEAD:.config/fish/fish_plugins 2>/dev/null; then
-  act "restore fish_plugins (an earlier failed fisher run deletes it)"
-  run git --git-dir="$H/.dotfiles" --work-tree="$H" checkout -- .config/fish/fish_plugins
-  restored=1
-fi
-if [[ ! -f $PLUGINS ]] && ! (( restored )); then
-  skip "no ~/.config/fish/fish_plugins"
-elif ! command -v fish >/dev/null; then
-  todo "fish not installed yet (Brewfile)"
-elif ! fish -c 'type -q fisher' 2>/dev/null; then
-  act "install fisher and the plugins in fish_plugins"
-  run fish -c "curl -fsSL $FISHER_URL | source && fisher update" >/dev/null \
-    || fail "fisher install failed; run: curl -fsSL $FISHER_URL | source && fisher update"
-else
-  lc() { tr '[:upper:]' '[:lower:]' | sort; }
-  want=$(git --git-dir="$H/.dotfiles" show HEAD:.config/fish/fish_plugins 2>/dev/null | lc)
-  [[ -f $PLUGINS ]] && want=$(lc < "$PLUGINS")
-  have=$(fish -c 'fisher list' 2>/dev/null | lc)
-  missing=$(fisher_missing)
-  if [[ $want == "$have" && $missing == 0 ]]; then ok "in sync with fish_plugins ($(wc -l <<<"$want" | tr -d ' ') plugins)"
-  else act "fisher update ($([[ $want == "$have" ]] && echo "$missing plugin files missing" || echo "fish_plugins changed"))"
-    run fish -c 'fisher update' >/dev/null || fail "fisher update failed; run it in fish to see why"; fi
 fi
 
 # ---------------------------------------------------------------- television

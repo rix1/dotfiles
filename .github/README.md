@@ -8,7 +8,7 @@ that keep each machine in sync and provisioned.
 
 ![Rex with fish, Starship and Claude Code](https://github.com/user-attachments/assets/9aa71898-a9d7-46a2-8024-cf47eb5682b6)
 
-- [Fish shell](https://fishshell.com/) & [Fisher](https://github.com/jorgebucaran/fisher). Comes with [git aliases](https://github.com/jhillyerd/plugin-git), [television](https://github.com/alexpasmantier/television) pickers on `ctrl-t`/`ctrl-r` and [z](https://github.com/jethrokuan/z) for jumping around directories, plus a pile of small functions.
+- [Fish shell](https://fishshell.com/), with [git aliases](https://github.com/jhillyerd/plugin-git) (copied in, not fetched), [television](https://github.com/alexpasmantier/television) pickers on `ctrl-t`/`ctrl-r` and [zoxide](https://github.com/ajeetdsouza/zoxide) for jumping around directories, plus a pile of small functions. No plugin manager: nothing is fetched into the shell from GitHub.
 - [Starship](https://starship.rs/) prompt, with a counter for LLM conversations in the current directory, drawn with a tiny font of LLM logos
 - [AeroSpace](https://github.com/nikitabobko/AeroSpace) tiling, [television](https://github.com/alexpasmantier/television) pickers, [Zed](https://zed.dev/) keymap and snippets
 - Scripts in `~/.local/bin`: `repo-status` (every repo under a folder, sorted by what needs attention), `claude-agent-view` (follow a Claude Code subagent in its own pane), `reflect-personal` (build my own [Reflect](https://reflect.app) from feature branches)
@@ -113,7 +113,6 @@ these steps in order, and each one checks before it acts:
 | homebrew     | stops here if `brew` is missing                                              |
 | brewfile     | `brew bundle install` for anything in `~/.config/Brewfile` that is missing; apps installed by hand are adopted |
 | login shell  | adds fish to `/etc/shells` (sudo), then `chsh -s` (asks for your password)   |
-| fisher       | fetches fisher if it is missing, then `fisher update` installs the plugins in `fish_plugins` (their files are not tracked) |
 | television   | downloads the stock channels the key bindings open                           |
 | fonts        | copies `~/.config/fonts/*.otf` to `~/Library/Fonts`                          |
 | starship     | builds the conversation counter with `rustc`, or links the Python fallback   |
@@ -271,5 +270,3 @@ glyphs. If a terminal shows boxes for them, pick a patched font such as
   `conf.d/00_path.fish` puts on PATH. In zsh, use the alias from step 3 and
   the full path `~/.local/bin/dotfiles-setup`.
 
-- `fish_plugins` is gone: a failed fisher run deletes it. `conf setup`
-  restores it from git and runs `fisher update` again.

@@ -9,6 +9,7 @@ brew "fish"
 brew "starship"
 brew "direnv"
 brew "fnm"
+brew "zoxide"        # z, conf.d/zoxide.fish
 
 # Fish functions and aliases, git, television pickers, dotfiles scripts
 brew "bat"

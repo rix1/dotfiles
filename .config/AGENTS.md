@@ -105,8 +105,7 @@ tells you. It is idempotent and pushes with `--force-with-lease`.
 `conf setup` runs `~/.local/bin/dotfiles-setup`, the per-machine
 provisioning: the Mac named `rix1-<branch>`, Homebrew present, everything in `~/.config/Brewfile` installed
 (`brew bundle`, never upgrades or removes), fish >= 4 as the login shell,
-fisher and the plugins in `fish_plugins` (only the list is tracked; fisher
-writes the plugin files, which `~/.gitignore` keeps out), the nvim config
+the nvim config
 (`rix1/kickstart.nvim`, cloned to `~/.config/nvim`), television's
 stock channels (`tv update-channels`), fonts from
 `~/.config/fonts` into `~/Library/Fonts`, the Starship counter binary, Link Router where the Search browser is
@@ -183,7 +182,7 @@ no borders`.
   upgrade), caches, `*.local.json`.
 - `.config/fish/fish_variables`: fish's universal variables. Fish rewrites it
   on every start, so it is permanently dirty when tracked. It is in
-  `~/.gitignore`, the plugin list is in `fish_plugins` instead, and theme
+  `~/.gitignore`, and theme
   colours belong in `config.fish` (`fish_config theme choose`). Keep it out
   of every branch.
 - Zed's `settings.json`, `settings_backup.json` and `prompts/` (the prompt

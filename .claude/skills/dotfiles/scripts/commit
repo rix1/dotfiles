@@ -14,7 +14,7 @@
 #   --to machine    conf add -A -- <paths>, commit, then dotfiles-sync --no-setup
 #                   (which pushes with --force-with-lease).
 #   --no-push       commit only: no push, no sync
-#   --setup         run dotfiles-setup after the sync (fish_plugins, fonts)
+#   --setup         run dotfiles-setup after the sync (Brewfile, fonts)
 #   -F <file>       commit message from a file instead of -m
 #
 # Paths are relative to $HOME (absolute paths under $HOME are accepted). Commits are

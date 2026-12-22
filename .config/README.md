@@ -87,6 +87,13 @@ Custom commands live in `~/.config/fish/functions/`, with tab completions in
 `~/.config/fish/completions/`. Helper scripts they depend on live in
 `~/.config/bin/`.
 
+There is no plugin manager. The git abbreviations and helpers (`gst`, `gco`,
+`gwip`, `gbda`, ...) are [jhillyerd/plugin-git](https://github.com/jhillyerd/plugin-git)
+at commit `85d6929`, copied in unchanged: `conf.d/git.fish`, `functions/__git.*.fish`
+and the `g*.fish` helpers, under its MIT licence (`LICENSE.plugin-git`). To take
+a newer version, read the diff upstream and copy the files over. Directory
+jumping (`z`, `zi`) is zoxide from Homebrew, set up in `conf.d/zoxide.fish`.
+
 ### television pickers
 
 `conf.d/television.fish` binds television (`tv`) pickers on the command line.

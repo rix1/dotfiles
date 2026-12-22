@@ -68,7 +68,7 @@ then `dotfiles-sync --no-setup`, which pushes with `--force-with-lease`.
 Pass files, or a skill directory. A directory with unrelated untracked files
 in it (`.config/television/cable`) would take them all. `--no-push` commits
 only. `--setup` also runs `dotfiles-setup` afterwards; needed after changing
-`fish_plugins` or fonts.
+fonts or the Brewfile.
 
 ## 5. Report
 
