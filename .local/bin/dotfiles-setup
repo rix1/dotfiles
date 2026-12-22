@@ -336,7 +336,10 @@ else
     IFS='|' read -r key type want <<<"$p"
     have=$(defaults read "$REXD" "$key" 2>/dev/null) || have=""
     if [[ $have == "$want" ]]; then :
-    elif [[ -z $have ]]; then act "set Rex ${key#Workspace.} to $want"; run defaults write "$REXD" "$key" "-$type" "$want"; pending=1
+    elif [[ -z $have ]]; then
+      # defaults reads a bool back as 1 or 0 but only writes true or false.
+      val=$want; [[ $type == bool ]] && { [[ $want == 1 ]] && val=true || val=false; }
+      act "set Rex ${key#Workspace.} to $want"; run defaults write "$REXD" "$key" "-$type" "$val"; pending=1
     else differs=1; todo "Rex ${key#Workspace.} is $have here, $want in dotfiles-setup: change one of them"; fi
   done
   (( pending || differs )) || ok "appearance as in dotfiles-setup (${#REX_PREFS[@]} settings)"
