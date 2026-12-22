@@ -159,10 +159,17 @@ PLUGINS=$CFG/fish/fish_plugins
 # fetches it from its repo and lets it install everything on the list,
 # fisher included.
 FISHER_URL=https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish
-# Files fisher recorded as installed that are no longer on disk.
-FISHER_MISSING='for v in (set -n | string match -r "^_fisher_.*_files\$")
-  for f in $$v; test -e (string replace -r "^~" $HOME -- $f); or echo $f; end
-end'
+# Fisher 5 records what it installed in fisher_records (machine state, ignored);
+# a file listed there but gone from disk means the plugins need reinstalling.
+FISHER_RECORDS=$CFG/fish/fisher_records
+fisher_missing() {
+  local n=0 f
+  [[ -f $FISHER_RECORDS ]] || { echo 0; return; }
+  for f in $(grep -oE 'file=[^ ]+' "$FISHER_RECORDS" | cut -d= -f2-); do
+    f=${f/#\~/$H}; [[ -e $f ]] || n=$((n + 1))
+  done
+  echo $n
+}
 restored=0
 if [[ ! -f $PLUGINS ]] && git --git-dir="$H/.dotfiles" cat-file -e HEAD:.config/fish/fish_plugins 2>/dev/null; then
   act "restore fish_plugins (an earlier failed fisher run deletes it)"
@@ -182,7 +189,7 @@ else
   want=$(git --git-dir="$H/.dotfiles" show HEAD:.config/fish/fish_plugins 2>/dev/null | lc)
   [[ -f $PLUGINS ]] && want=$(lc < "$PLUGINS")
   have=$(fish -c 'fisher list' 2>/dev/null | lc)
-  missing=$(fish -c "$FISHER_MISSING" 2>/dev/null | wc -l | tr -d ' ')
+  missing=$(fisher_missing)
   if [[ $want == "$have" && $missing == 0 ]]; then ok "in sync with fish_plugins ($(wc -l <<<"$want" | tr -d ' ') plugins)"
   else act "fisher update ($([[ $want == "$have" ]] && echo "$missing plugin files missing" || echo "fish_plugins changed"))"
     run fish -c 'fisher update' >/dev/null || fail "fisher update failed; run it in fish to see why"; fi

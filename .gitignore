@@ -67,6 +67,7 @@ scripts/k8s-shell-custom.sh
 .config/fish/fish_variables
 
 # Installed by fisher from fish_plugins (dotfiles-setup runs it); only the list is tracked
+.config/fish/fisher_records
 .config/fish/functions/fisher.fish
 .config/fish/completions/fisher.fish
 .config/fish/functions/__abbr_tips_*.fish
