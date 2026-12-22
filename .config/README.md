@@ -194,6 +194,15 @@ nn schedule start   # sunset to sunrise; or: nn schedule 22:00 07:00, nn schedul
 If a macOS update changes the private class, it prints that
 `CBBlueLightClient` is missing or that it cannot read the status.
 
+### HEIC Drop
+
+Drop HEIC/HEIF photos into `~/Desktop/HEIC Drop` and they become JPGs in the
+same folder; the originals move to `originals/`, and files that fail to convert
+to `failed/`. launchd runs `~/.local/bin/heic-drop` whenever the folder changes
+(`~/Library/LaunchAgents/com.rix1.heic-drop.plist`), which calls the
+`heic2jpg` fish function, i.e. ImageMagick with libheif. `dotfiles-setup` loads
+the job and creates the folder. Log: `~/Library/Logs/heic-drop.log`.
+
 ## Fonts
 
 `~/.config/fonts/` holds a tiny OpenType font, `LLMLogos.otf`, with nine

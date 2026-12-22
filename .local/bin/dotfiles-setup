@@ -19,6 +19,7 @@
 #   fonts       ~/.config/fonts/*.otf installed into ~/Library/Fonts
 #   starship    llm-conversation-count built from ~/.config/src (rustc), else the Python fallback
 #   nightlight  ~/.local/bin/nightlight built from ~/.config/src/nightlight.m (clang)
+#   agents      com.rix1.* launch agents loaded (HEIC Drop), their watched folders created
 #   neovim      ~/.config/nvim cloned from rix1/kickstart.nvim, or fast-forwarded when clean
 #   link router where the Search browser is installed: Link Router cloned to ~/Development, or
 #               fast-forwarded when the checkout is clean and behind, and built into
@@ -218,6 +219,25 @@ elif command -v clang >/dev/null; then
   (( DRY )) || { mkdir -p "$H/.local/bin" && clang -fobjc-arc -O2 -framework Foundation -o "$NL_BIN" "$NL_SRC" 2>/dev/null; } \
     || fail "build failed; run: clang -fobjc-arc -framework Foundation -o ~/.local/bin/nightlight ~/.config/src/nightlight.m"
 else todo "no clang: install the Command Line Tools (xcode-select --install)"; fi
+
+# ---------------------------------------------------------------- launch agents
+# Our own launchd jobs, tracked as ~/Library/LaunchAgents/com.rix1.*.plist
+# (HEIC Drop). Each is loaded when it isn't, after creating any folder it
+# watches. A job already loaded keeps its old definition: after editing a
+# plist, reload it with launchctl bootout gui/$(id -u)/<label>, then rerun.
+hdr "launch agents"
+LA_UID=$(id -u); la_n=0
+for plist in "$H"/Library/LaunchAgents/com.rix1.*.plist; do
+  [[ -f $plist ]] || continue
+  la_n=$((la_n + 1)); label=$(basename "$plist" .plist)
+  while IFS= read -r w; do
+    [[ -n $w && ! -e $w ]] || continue
+    act "create $w (watched by $label)"; run mkdir -p "$w"
+  done < <(plutil -extract WatchPaths json -o - "$plist" 2>/dev/null | jq -r '.[]?' 2>/dev/null)
+  if launchctl print "gui/$LA_UID/$label" >/dev/null 2>&1; then ok "$label loaded"
+  else act "load $label"; run launchctl bootstrap "gui/$LA_UID" "$plist" || fail "could not load $label"; fi
+done
+(( la_n )) || skip "no com.rix1.* launch agents"
 
 # ---------------------------------------------------------------- neovim
 # The nvim config is its own repo (a kickstart.nvim fork), checked out where
