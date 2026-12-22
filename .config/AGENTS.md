@@ -105,7 +105,9 @@ tells you. It is idempotent and pushes with `--force-with-lease`.
 `conf setup` runs `~/.local/bin/dotfiles-setup`, the per-machine
 provisioning: the Mac named `rix1-<branch>`, Homebrew present, everything in `~/.config/Brewfile` installed
 (`brew bundle`, never upgrades or removes), fish >= 4 as the login shell,
-fisher plugins from `fish_plugins`, tpm and the tmux plugins, television's
+fisher and the plugins in `fish_plugins` (only the list is tracked; fisher
+writes the plugin files, which `~/.gitignore` keeps out), the nvim config
+(`rix1/kickstart.nvim`, cloned to `~/.config/nvim`), tpm and the tmux plugins, television's
 stock channels (`tv update-channels`), fonts from
 `~/.config/fonts` into `~/Library/Fonts`, the Starship counter binary, Link Router where the Search browser is
 installed (cloned to `~/Development/link-router`, or fast-forwarded when that

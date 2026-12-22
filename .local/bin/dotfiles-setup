@@ -14,11 +14,13 @@
 #   homebrew    present (stops here if not: install it first, see ~/.github/README.md)
 #   brewfile    everything in ~/.config/Brewfile installed (never upgrades or removes)
 #   shell       fish >= 4 in /etc/shells and set as the login shell (sudo, chsh)
-#   fisher      plugins installed as listed in ~/.config/fish/fish_plugins
+#   fisher      fisher and the plugins in ~/.config/fish/fish_plugins installed (none of their
+#               files are tracked)
 #   tmux        tpm cloned, plugins from tmux.conf installed
 #   television  the stock channels the fish key bindings open (tv update-channels, keeps existing ones)
 #   fonts       ~/.config/fonts/*.otf installed into ~/Library/Fonts
 #   starship    llm-conversation-count built from ~/.config/src (rustc), else the Python fallback
+#   neovim      ~/.config/nvim cloned from rix1/kickstart.nvim, or fast-forwarded when clean
 #   link router where the Search browser is installed: Link Router cloned to ~/Development, or
 #               fast-forwarded when the checkout is clean and behind, and built into
 #               ~/Applications; checks (does not change) the default browser
@@ -151,14 +153,16 @@ fi
 # ---------------------------------------------------------------- fisher
 hdr "fisher plugins"
 PLUGINS=$CFG/fish/fish_plugins
-# The plugin files are tracked, so on a machine where fisher has no record of
-# them (empty $_fisher_plugins) a plain `fisher update` treats every plugin as
-# a new install, refuses to overwrite the checked-out files, and then deletes
-# fish_plugins because nothing got installed. Recording the listed plugins as
-# installed first makes it an update, which rewrites the files in place.
-FISHER_ADOPT='for p in (string match -rv "^\s*(#|\$)" < $__fish_config_dir/fish_plugins)
-  contains -- (string lower -- $p) (string lower -- $_fisher_plugins); or set -U --append _fisher_plugins $p
-end; fisher update'
+# Only the list (fish_plugins) is tracked. Fisher writes the plugin files, and
+# itself, into functions/, conf.d/ and completions/, and ~/.gitignore keeps
+# them out of the repo. On a fresh Mac fisher isn't there yet, so the first run
+# fetches it from its repo and lets it install everything on the list,
+# fisher included.
+FISHER_URL=https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish
+# Files fisher recorded as installed that are no longer on disk.
+FISHER_MISSING='for v in (set -n | string match -r "^_fisher_.*_files\$")
+  for f in $$v; test -e (string replace -r "^~" $HOME -- $f); or echo $f; end
+end'
 restored=0
 if [[ ! -f $PLUGINS ]] && git --git-dir="$H/.dotfiles" cat-file -e HEAD:.config/fish/fish_plugins 2>/dev/null; then
   act "restore fish_plugins (an earlier failed fisher run deletes it)"
@@ -167,15 +171,21 @@ if [[ ! -f $PLUGINS ]] && git --git-dir="$H/.dotfiles" cat-file -e HEAD:.config/
 fi
 if [[ ! -f $PLUGINS ]] && ! (( restored )); then
   skip "no ~/.config/fish/fish_plugins"
-elif ! command -v fish >/dev/null || ! fish -c 'type -q fisher' 2>/dev/null; then
-  todo "fisher not available yet (it ships in the dotfiles; open a new fish shell and rerun)"
+elif ! command -v fish >/dev/null; then
+  todo "fish not installed yet (Brewfile)"
+elif ! fish -c 'type -q fisher' 2>/dev/null; then
+  act "install fisher and the plugins in fish_plugins"
+  run fish -c "curl -fsSL $FISHER_URL | source && fisher update" >/dev/null \
+    || fail "fisher install failed; run: curl -fsSL $FISHER_URL | source && fisher update"
 else
   lc() { tr '[:upper:]' '[:lower:]' | sort; }
   want=$(git --git-dir="$H/.dotfiles" show HEAD:.config/fish/fish_plugins 2>/dev/null | lc)
   [[ -f $PLUGINS ]] && want=$(lc < "$PLUGINS")
   have=$(fish -c 'fisher list' 2>/dev/null | lc)
-  if [[ $want == "$have" ]]; then ok "in sync with fish_plugins ($(wc -l <<<"$want" | tr -d ' ') plugins)"
-  else act "fisher update (adopts the checked-out plugin files, installs the rest)"; run fish -c "$FISHER_ADOPT"; fi
+  missing=$(fish -c "$FISHER_MISSING" 2>/dev/null | wc -l | tr -d ' ')
+  if [[ $want == "$have" && $missing == 0 ]]; then ok "in sync with fish_plugins ($(wc -l <<<"$want" | tr -d ' ') plugins)"
+  else act "fisher update ($([[ $want == "$have" ]] && echo "$missing plugin files missing" || echo "fish_plugins changed"))"
+    run fish -c 'fisher update' >/dev/null || fail "fisher update failed; run it in fish to see why"; fi
 fi
 
 # ---------------------------------------------------------------- tmux
@@ -224,6 +234,30 @@ if [[ -x $BIN && ! -L $BIN && $BIN -nt $SRC ]]; then ok "binary newer than sourc
 elif command -v rustc >/dev/null; then act "build with rustc -O"; run rustc -O "$SRC" -o "$BIN" 2>/dev/null
 elif [[ -x $BIN ]]; then skip "no rustc; keeping the existing $(basename "$(readlink "$BIN" || echo binary)")"
 else act "no rustc: link the Python fallback"; run ln -sf llm-conversation-count.py "$BIN"; fi
+
+# ---------------------------------------------------------------- neovim
+# The nvim config is its own repo (a kickstart.nvim fork), checked out where
+# nvim looks for it. Cloned when missing, fast-forwarded when clean and behind;
+# plugins install themselves the first time nvim starts.
+hdr "neovim"
+NV_REPO=https://github.com/rix1/kickstart.nvim.git
+NV_DIR=$CFG/nvim
+if [[ -d $NV_DIR/.git ]]; then
+  git -C "$NV_DIR" fetch -q 2>/dev/null
+  nv_behind=$(git -C "$NV_DIR" rev-list --count 'HEAD..@{upstream}' 2>/dev/null) || nv_behind=0
+  if (( nv_behind == 0 )); then ok "config in ~/.config/nvim"
+  elif [[ -n $(git -C "$NV_DIR" status --porcelain) ]]; then
+    todo "~/.config/nvim is behind origin and has local changes; pull it by hand"
+  else
+    act "git pull in ~/.config/nvim ($nv_behind behind origin)"
+    run git -C "$NV_DIR" merge -q --ff-only '@{upstream}' || todo "could not fast-forward; pull it by hand"
+  fi
+elif [[ -e $NV_DIR ]]; then
+  todo "~/.config/nvim exists but is not a checkout of $NV_REPO; move it aside and rerun"
+else
+  act "git clone $NV_REPO ~/.config/nvim"
+  run git clone -q "$NV_REPO" "$NV_DIR" || fail "clone failed"
+fi
 
 # ---------------------------------------------------------------- link router
 # The Search browser opens links from other apps in a small window. With AeroSpace

@@ -45,7 +45,7 @@ come up along the way:
    They are all in [`~/.config/Brewfile`](../.config/Brewfile), which
    `dotfiles-setup` installs before it makes fish the login shell.
 2. **Be in fish before running any `curl | sh` installer.** The installers for
-   Claude Code, rustup, bun, deno and OrbStack look at the shell you run them
+   Claude Code, treehouse and rustup look at the shell you run them
    from and add their PATH lines and completions to *its* config. Run them from
    zsh and they edit `~/.zshrc`, which you never use. Homebrew packages don't
    care: their fish completions go to
@@ -116,11 +116,12 @@ these steps in order, and each one checks before it acts:
 | homebrew     | stops here if `brew` is missing                                              |
 | brewfile     | `brew bundle install` for anything in `~/.config/Brewfile` that is missing   |
 | login shell  | adds fish to `/etc/shells` (sudo), then `chsh -s` (asks for your password)   |
-| fisher       | registers the checked-out plugins with fisher, then `fisher update`          |
+| fisher       | fetches fisher if it is missing, then `fisher update` installs the plugins in `fish_plugins` (their files are not tracked) |
 | tmux         | clones tpm, installs the plugins from `tmux.conf`                            |
 | television   | downloads the stock channels the key bindings open                           |
 | fonts        | copies `~/.config/fonts/*.otf` to `~/Library/Fonts`                          |
 | starship     | builds the conversation counter with `rustc`, or links the Python fallback   |
+| neovim       | clones the nvim config ([rix1/kickstart.nvim](https://github.com/rix1/kickstart.nvim)) to `~/.config/nvim`, or fast-forwards a clean checkout |
 | link router  | where the Search browser is installed: clones Link Router to `~/Development` or fast-forwards a clean checkout, builds it into `~/Applications`, says how to make it the default browser |
 | rex          | Rex's look (theme, font, tabs, option key) where it is unset, its Tailscale node named `rix1-<branch>-rex`; reports settings changed in Rex since |
 | emoji        | clones the private `rix1/slack-emoji` to `~/Development`; the tracked `/emoji` skill links into it (needs `gh auth login`, step 7) |
@@ -193,6 +194,13 @@ work with 1Password unlocked, without a password prompt:
 ssh -o BatchMode=yes <other-mac> true; and echo ok
 ```
 
+**9. baton**, which hands Claude Code sessions between the Macs, is installed
+from a Mac that already has it, once SSH works. On each of the other Macs:
+
+```fish
+baton pair mbp-m6 rix1-mbp-m6   # <name> <ssh host>: installs baton there and makes the two peers
+```
+
 ## Day to day
 
 Every machine has its own branch (`mbp`, `imac`, `mbp-m6`), named as in
@@ -234,7 +242,7 @@ $HOME
 │      ├── fish/
 │      ├── fonts/         # LLM Logos font and its build script
 │      ├── gh/ git/       # gh config, global gitignore
-│      ├── pgcli/ litecli/
+│      ├── litecli/
 │      ├── rex/init.lua   # Rex key bindings (rex.bind); its look is in dotfiles-setup
 │      ├── ssh/authorized_keys      # public keys every Mac trusts
 │      ├── starship.toml
@@ -242,7 +250,7 @@ $HOME
 │      ├── tmux/
 │      └── zed/
 ├── .dotfiles/            # Bare repo - you shouldn't change anything here
-├── .gitconfig .gitignore .editorconfig .vimrc
+├── .gitconfig .gitignore .editorconfig
 ├── .github/README.md     # This file
 └── .local/bin/           # dotfiles-sync, dotfiles-setup, repo-status, tmux-picker, ...
 ```
@@ -273,8 +281,5 @@ glyphs. If a terminal shows boxes for them, pick a patched font such as
   `conf.d/00_path.fish` puts on PATH. In zsh, use the alias from step 3 and
   the full path `~/.local/bin/dotfiles-setup`.
 
-- `fisher: Cannot install "…": please remove or move conflicting files
-  first`, and `fish_plugins` is gone afterwards: plain `fisher update` on a
-  machine where fisher has no record of the plugins (whose files are tracked
-  here) does that. Run `conf setup` instead: it restores `fish_plugins` and
-  registers the plugins with fisher before updating them.
+- `fish_plugins` is gone: a failed fisher run deletes it. `conf setup`
+  restores it from git and runs `fisher update` again.
