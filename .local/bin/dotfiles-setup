@@ -459,20 +459,30 @@ fi
 # The App Store build of Tailscale has no CLI on PATH.
 TS=$(command -v tailscale || true)
 [[ -z $TS && -x /Applications/Tailscale.app/Contents/MacOS/Tailscale ]] && TS=/Applications/Tailscale.app/Contents/MacOS/Tailscale
+# Its CLI is the app's own binary: before the app has run and logged in, a call
+# can open the app and wait on it, so ask only while the app runs, and give up
+# after a few seconds.
+ts() {
+  "$TS" "$@" & local pid=$!
+  ( sleep 5; kill "$pid" ) >/dev/null 2>&1 & local guard=$!
+  wait "$pid"; local rc=$?
+  kill "$guard" 2>/dev/null; return $rc
+}
 if [[ -z $TS ]]; then todo "Tailscale not installed: the Brewfile has it (cask tailscale-app), so check the brew bundle step above"
-elif "$TS" status >/dev/null 2>&1; then
+elif ! pgrep -qx Tailscale; then todo "Tailscale is not running: open it and log in, then rerun"
+elif ts status >/dev/null 2>&1; then
   ok "Tailscale connected"
   # Tailscale keeps the name the Mac had when it first logged in; renaming the
   # Mac later does not rename the node, so set it here. A name typed into the
   # admin console wins over this, and then only the console can change it.
   if [[ -n $WANT ]] && command -v jq >/dev/null; then
-    ts_name() { "$TS" status --json 2>/dev/null | jq -r '.Self.DNSName // "" | split(".")[0]'; }
+    ts_name() { ts status --json 2>/dev/null | jq -r '.Self.DNSName // "" | split(".")[0]'; }
     have=$(ts_name)
     if [[ $have == "$WANT" ]]; then ok "Tailscale name $have"
     else
       act "rename the Tailscale node $have → $WANT"
       if ! (( DRY )); then
-        "$TS" set --hostname="$WANT" >/dev/null 2>&1; sleep 2
+        ts set --hostname="$WANT" >/dev/null 2>&1; sleep 2
         have=$(ts_name)
         [[ $have == "$WANT" ]] || todo "still $have: rename it in the admin console (Machines → … → Edit machine name)"
       fi
