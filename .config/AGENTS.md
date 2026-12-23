@@ -110,8 +110,9 @@ the nvim config
 (`rix1/kickstart.nvim`, cloned to `~/.config/nvim`), television's
 stock channels (`tv update-channels`), fonts from
 `~/.config/fonts` into `~/Library/Fonts`, the Starship counter binary,
-`nightlight` built from `~/.config/src`, our launchd jobs
-(`~/Library/LaunchAgents/com.rix1.*.plist`) loaded, Link Router where the Search browser is
+`nightlight` built from `~/.config/src`, macOS settings (key repeat,
+scrolling, Tab between all controls, the Dock), our launchd jobs
+(`~/Library/LaunchAgents/com.rix1.*.plist`, Caps Lock as Escape among them) loaded, Link Router where the Search browser is
 installed (cloned to `~/Development/link-router`, or fast-forwarded when that
 checkout is clean and behind, and built into `~/Applications`; it checks, but
 cannot change, the default browser), SSH through the 1Password

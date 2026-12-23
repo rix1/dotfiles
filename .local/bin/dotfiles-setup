@@ -19,7 +19,8 @@
 #   fonts       ~/.config/fonts/*.otf installed into ~/Library/Fonts
 #   starship    llm-conversation-count built from ~/.config/src (rustc), else the Python fallback
 #   nightlight  ~/.local/bin/nightlight built from ~/.config/src/nightlight.m (clang)
-#   agents      com.rix1.* launch agents loaded (HEIC Drop), their watched folders created
+#   macos       key repeat, F-keys, Tab between all controls, scroll direction, Dock (hidden, right, emptied when new)
+#   agents      com.rix1.* launch agents loaded (HEIC Drop, Caps Lock as Escape), their watched folders created
 #   neovim      ~/.config/nvim cloned from rix1/kickstart.nvim, or fast-forwarded when clean
 #   link router where the Search browser is installed: Link Router cloned to ~/Development, or
 #               fast-forwarded when the checkout is clean and behind, and built into
@@ -220,6 +221,42 @@ elif command -v clang >/dev/null; then
     || fail "build failed; run: clang -fobjc-arc -framework Foundation -o ~/.local/bin/nightlight ~/.config/src/nightlight.m"
 else todo "no clang: install the Command Line Tools (xcode-select --install)"; fi
 
+# ---------------------------------------------------------------- macos
+# System settings that are the same on every Mac. Each is written only where it
+# differs. Keyboard and scrolling settings take full effect at the next login;
+# Caps Lock as Escape is the com.rix1.capslock-escape launch agent (next step).
+# The Dock's size stays per machine. Its apps are cleared only while it still
+# holds Apple's own set (FaceTime and Maps), as on a new Mac, so an app you
+# pin later stays.
+hdr "macos"
+mac_n=0; mac_dock=0
+mac_set() { # domain key type value
+  local cur want=$4
+  cur=$(defaults read "$1" "$2" 2>/dev/null)
+  [[ $3 == bool ]] && { [[ $4 == true ]] && want=1 || want=0; }
+  [[ $cur == "$want" ]] && return 1
+  act "$1 $2 = $4${cur:+ (was $cur)}"; run defaults write "$1" "$2" "-$3" "$4"; mac_n=$((mac_n + 1))
+}
+mac_set -g KeyRepeat int 1                          # fastest key repeat
+mac_set -g InitialKeyRepeat int 15                  # short delay before it
+mac_set -g ApplePressAndHoldEnabled bool false      # held keys repeat, no accent menu
+mac_set -g com.apple.keyboard.fnState bool true     # F1-F12 are F-keys; fn for brightness etc.
+mac_set -g AppleKeyboardUIMode int 3                # Tab moves between all controls
+mac_set -g com.apple.swipescrolldirection bool false # scrolling is not "natural"
+mac_set com.apple.dock autohide bool true && mac_dock=1
+mac_set com.apple.dock autohide-delay float 0 && mac_dock=1
+mac_set com.apple.dock orientation string right && mac_dock=1
+dock_apps=$(defaults read com.apple.dock persistent-apps 2>/dev/null)
+if grep -q 'com.apple.FaceTime' <<<"$dock_apps" && grep -q 'com.apple.Maps' <<<"$dock_apps"; then
+  act "clear Apple's apps from the Dock"; run defaults write com.apple.dock persistent-apps -array; mac_n=$((mac_n + 1)); mac_dock=1
+fi
+if (( mac_dock )); then act "restart the Dock"; run killall Dock; fi
+if (( mac_n == 0 )); then ok "keyboard, scrolling and Dock as set"
+else
+  (( DRY )) || /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u >/dev/null 2>&1 || true
+  todo "log out and in again for the keyboard and scrolling settings to take full effect"
+fi
+
 # ---------------------------------------------------------------- launch agents
 # Our own launchd jobs, tracked as ~/Library/LaunchAgents/com.rix1.*.plist
 # (HEIC Drop). Each is loaded when it isn't, after creating any folder it
@@ -280,7 +317,7 @@ else
   if [[ -d $LR_SRC/.git ]]; then
     # A change pushed from the other machine arrives here: fast-forward a clean
     # checkout. The pull touches the source, so the app is rebuilt below.
-    git -C "$LR_SRC" fetch -q 2>/dev/null
+    GIT_TERMINAL_PROMPT=0 git -C "$LR_SRC" fetch -q 2>/dev/null
     lr_behind=$(git -C "$LR_SRC" rev-list --count 'HEAD..@{upstream}' 2>/dev/null) || lr_behind=0
     if (( lr_behind == 0 )); then ok "source in ~/Development/link-router"
     elif [[ -n $(git -C "$LR_SRC" status --porcelain) ]]; then
@@ -290,10 +327,13 @@ else
       if run git -C "$LR_SRC" merge -q --ff-only '@{upstream}'; then lr_pulled=1
       else todo "could not fast-forward; pull it by hand"; fi
     fi
+  elif ! gh auth status -h github.com >/dev/null 2>&1; then
+    # Private repo: before gh auth login, git would ask for a GitHub password.
+    todo "Link Router's repo is private: run gh auth login, then conf setup again"
   else
     act "git clone $LR_REPO ~/Development/link-router"
-    run git clone -q "$LR_REPO" "$LR_SRC" \
-      || fail "clone failed; the repo is private, so run gh auth login first, then rerun"
+    run env GIT_TERMINAL_PROMPT=0 git clone -q "$LR_REPO" "$LR_SRC" \
+      || fail "clone failed; check gh auth status, then rerun"
   fi
   if (( ! (DRY && lr_pulled) )) && [[ -x $LR_BIN && $LR_BIN -nt $LR_SRC/main.swift && $LR_BIN -nt $LR_SRC/Info.plist ]]; then
     ok "app newer than source"
