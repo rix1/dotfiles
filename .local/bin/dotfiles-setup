@@ -390,10 +390,16 @@ else
   # Rex runs its own Tailscale node, named after the Mac when it first starts.
   # The app also remembers the name it asked for, so set both.
   if [[ -n $WANT ]] && command -v rex >/dev/null && command -v jq >/dev/null; then
-    rname=$(rex --autostart=false whoami --json 2>/dev/null | jq -r '.tailscale.dns_name // "" | split(".")[0]')
-    if [[ -z $rname ]]; then skip "Rex's Tailscale node is off or the server isn't running"
+    rts=$(rex --autostart=false whoami --json 2>/dev/null | jq -r '.tailscale // {} | "\(.state // "off") \((.dns_name // "" | split(".")[0]) // "")"')
+    rstate=${rts%% *} rname=${rts#* }
+    # Rex refuses a rename while its Tailscale node is off, even when it reports a name.
+    if [[ -z $rstate ]]; then skip "Rex's server isn't running"
+    elif [[ $rstate != running ]]; then todo "Rex's Tailscale is $rstate: turn it on in Rex's settings, then rerun"
     elif [[ $rname == "$WANT-rex" ]]; then ok "Rex Tailscale name $rname"
-    else act "rename Rex's Tailscale node $rname → $WANT-rex"; run rex --autostart=false server tailscale rename "$WANT-rex" >/dev/null; fi
+    else
+      act "rename Rex's Tailscale node $rname → $WANT-rex"
+      run rex --autostart=false server tailscale rename "$WANT-rex" >/dev/null || todo "rename failed; rename it in Rex's settings"
+    fi
     saved=$(defaults read "$REXD" rex.server.tailnet-hostname 2>/dev/null || true)
     if [[ -n $saved && $saved != "$WANT-rex" ]]; then
       act "set Rex's saved tailnet name $saved → $WANT-rex"; run defaults write "$REXD" rex.server.tailnet-hostname "$WANT-rex"
