@@ -17,6 +17,11 @@
 
 set -euo pipefail
 
+# The output here is a few lines of log, never worth a pager; and on a new Mac,
+# run from zsh before Homebrew is on PATH, .gitconfig's pager (delta) is missing.
+export GIT_PAGER=cat
+[[ -x /opt/homebrew/bin/brew ]] && eval "$(/opt/homebrew/bin/brew shellenv bash)"
+
 GIT_DIR_=${DOTFILES_GIT_DIR:-$HOME/.dotfiles}
 WORK_TREE=${DOTFILES_WORK_TREE:-$HOME}
 BASE=${DOTFILES_BASE:-main}
