@@ -117,7 +117,7 @@ these steps in order, and each one checks before it acts:
 | fonts        | copies `~/.config/fonts/*.otf` to `~/Library/Fonts`                          |
 | starship     | builds the conversation counter with `rustc`, or links the Python fallback   |
 | nightlight   | builds `~/.local/bin/nightlight` (Night Shift, `nn`) from `~/.config/src/nightlight.m` with clang |
-| macos        | fast key repeat without the accent menu, F-keys as F-keys, Tab between all controls, scrolling not "natural", the Dock hidden on the right and emptied of Apple's apps on a new Mac |
+| macos        | fast key repeat without the accent menu, F-keys as F-keys, Tab between all controls, scrolling not "natural", the fastest trackpad speed, the Dock hidden on the right and emptied of Apple's apps on a new Mac |
 | launch agents | loads our launchd jobs (`~/Library/LaunchAgents/com.rix1.*.plist`: HEIC Drop, Caps Lock as Escape) and creates the folders they watch |
 | neovim       | clones the nvim config ([rix1/kickstart.nvim](https://github.com/rix1/kickstart.nvim)) to `~/.config/nvim`, or fast-forwards a clean checkout |
 | link router  | where the Search browser is installed: clones Link Router to `~/Development` or fast-forwards a clean checkout, builds it into `~/Applications`, says how to make it the default browser |

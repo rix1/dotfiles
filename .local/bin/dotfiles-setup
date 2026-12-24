@@ -19,7 +19,7 @@
 #   fonts       ~/.config/fonts/*.otf installed into ~/Library/Fonts
 #   starship    llm-conversation-count built from ~/.config/src (rustc), else the Python fallback
 #   nightlight  ~/.local/bin/nightlight built from ~/.config/src/nightlight.m (clang)
-#   macos       key repeat, F-keys, Tab between all controls, scroll direction, Dock (hidden, right, emptied when new)
+#   macos       key repeat, F-keys, Tab between all controls, scroll direction, trackpad speed, Dock (hidden, right, emptied when new)
 #   agents      com.rix1.* launch agents loaded (HEIC Drop, Caps Lock as Escape), their watched folders created
 #   neovim      ~/.config/nvim cloned from rix1/kickstart.nvim, or fast-forwarded when clean
 #   link router where the Search browser is installed: Link Router cloned to ~/Development, or
@@ -244,6 +244,7 @@ mac_set -g ApplePressAndHoldEnabled bool false      # held keys repeat, no accen
 mac_set -g com.apple.keyboard.fnState bool true     # F1-F12 are F-keys; fn for brightness etc.
 mac_set -g AppleKeyboardUIMode int 3                # Tab moves between all controls
 mac_set -g com.apple.swipescrolldirection bool false # scrolling is not "natural"
+mac_set -g com.apple.trackpad.scaling float 3       # trackpad speed: the fastest
 mac_set com.apple.dock autohide bool true && mac_dock=1
 mac_set com.apple.dock autohide-delay float 0 && mac_dock=1
 mac_set com.apple.dock orientation string right && mac_dock=1
@@ -252,7 +253,7 @@ if grep -q 'com.apple.FaceTime' <<<"$dock_apps" && grep -q 'com.apple.Maps' <<<"
   act "clear Apple's apps from the Dock"; run defaults write com.apple.dock persistent-apps -array; mac_n=$((mac_n + 1)); mac_dock=1
 fi
 if (( mac_dock )); then act "restart the Dock"; run killall Dock; fi
-if (( mac_n == 0 )); then ok "keyboard, scrolling and Dock as set"
+if (( mac_n == 0 )); then ok "keyboard, trackpad and Dock as set"
 else
   (( DRY )) || /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u >/dev/null 2>&1 || true
   todo "log out and in again for the keyboard and scrolling settings to take full effect"
