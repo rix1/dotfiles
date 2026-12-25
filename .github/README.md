@@ -121,7 +121,7 @@ these steps in order, and each one checks before it acts:
 | launch agents | loads our launchd jobs (`~/Library/LaunchAgents/com.rix1.*.plist`: HEIC Drop, Caps Lock as Escape) and creates the folders they watch |
 | neovim       | clones the nvim config ([rix1/kickstart.nvim](https://github.com/rix1/kickstart.nvim)) to `~/.config/nvim`, or fast-forwards a clean checkout |
 | link router  | where the Search browser is installed: clones Link Router to `~/Development` or fast-forwards a clean checkout, builds it into `~/Applications`, says how to make it the default browser |
-| rex          | Rex's look (theme, font, tabs, option key) where it is unset, its Tailscale node named `rix1-<branch>-rex`; reports settings changed in Rex since; adds the other Macs (every machine branch) as Rex hosts |
+| rex          | Rex's look (theme, font, tabs, option key) where it is unset, its Tailscale node named `rix1-<branch>-rex`; reports settings changed in Rex since; adds the other Macs (every machine branch) as Rex hosts for the `rex` CLI. The Rex app keeps its own server list: add the other Macs there by hand |
 | emoji        | clones the private `rix1/slack-emoji` to `~/Development`; the tracked `/emoji` skill links into it (needs `gh auth login`, step 7) |
 | ssh          | points `~/.ssh/config` at the 1Password agent, trusts `~/.config/ssh/authorized_keys`; checks the switches in step 8 and the Tailscale name |
 | commit signing | checks that 1Password offers the "Git commit signing" key; `.gitconfig` signs with it through `op-ssh-sign` (Touch ID) |

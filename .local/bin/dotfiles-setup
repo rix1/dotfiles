@@ -410,6 +410,9 @@ else
     # one, labelled by its branch and reached at its Rex node, rix1-<branch>-rex
     # on this tailnet (the suffix comes from this Mac's own node). Only adds:
     # remove a retired Mac's host by hand (rex hosts remove LABEL).
+    # These are the CLI's hosts (rex -S). The Rex app keeps its own server list,
+    # in an undocumented format, and copies it into these but not back: add the
+    # other Macs in the app by hand, and remove a retired one there first.
     if [[ $rstate == running && $rdns == *.* && -n $MACHINE ]]; then
       rsuffix=${rdns#*.}
       rhosts=$(rex --autostart=false hosts --json 2>/dev/null | jq -r '.hosts[].host.label' | tr '[:upper:]' '[:lower:]')
