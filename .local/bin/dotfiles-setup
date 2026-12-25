@@ -26,8 +26,7 @@
 #               fast-forwarded when the checkout is clean and behind, and built into
 #               ~/Applications; checks (does not change) the default browser
 #   rex         the app's appearance from REX_PREFS where it is unset (a fresh Mac), differences
-#               reported; its Tailscale node renamed to rix1-<machine branch>-rex; the other
-#               machine branches added as Rex hosts, labelled by branch
+#               reported; its Tailscale node renamed to rix1-<machine branch>-rex
 #   emoji       ~/Development/slack-emoji cloned (private), which the tracked /emoji skill links into
 #   ssh         ~/.ssh/config uses the 1Password agent, ~/.config/ssh/authorized_keys trusted;
 #               checks (does not change) the agent toggle and Remote Login; Tailscale connected,
@@ -406,27 +405,8 @@ else
     if [[ -n $saved && $saved != "$WANT-rex" ]]; then
       act "set Rex's saved tailnet name $saved → $WANT-rex"; run defaults write "$REXD" rex.server.tailnet-hostname "$WANT-rex"
     fi
-    # The other Macs as Rex hosts: every machine branch on origin except this
-    # one, labelled by its branch and reached at its Rex node, rix1-<branch>-rex
-    # on this tailnet (the suffix comes from this Mac's own node). Only adds:
-    # remove a retired Mac's host by hand (rex hosts remove LABEL).
-    # These are the CLI's hosts (rex -S). The Rex app keeps its own server list,
-    # in an undocumented format, and copies it into these but not back: add the
-    # other Macs in the app by hand, and remove a retired one there first.
-    if [[ $rstate == running && $rdns == *.* && -n $MACHINE ]]; then
-      rsuffix=${rdns#*.}
-      rhosts=$(rex --autostart=false hosts --json 2>/dev/null | jq -r '.hosts[].host.label' | tr '[:upper:]' '[:lower:]')
-      for rb in $(git --git-dir="$H/.dotfiles" for-each-ref --format='%(refname:lstrip=3)' refs/remotes/origin/); do
-        [[ $rb == HEAD || $rb == main || $rb == "$MACHINE" ]] && continue
-        rep="rix1-$rb-rex.$rsuffix"
-        if grep -qx "$rb" <<<"$rhosts"; then ok "Rex host $rb"
-        else
-          ricon=laptop; [[ $rb == imac* ]] && ricon=desktop
-          act "add Rex host $rb ($rep)"
-          run rex --autostart=false hosts add "$rb" "$rep" --icon "$ricon" >/dev/null || todo "could not add Rex host $rb"
-        fi
-      done
-    fi
+    # The other Macs are not added here: add them in the Rex app, which copies
+    # its server list into rex hosts (rex -S) on its own.
   fi
 fi
 
